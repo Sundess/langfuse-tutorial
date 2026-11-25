@@ -1,120 +1,147 @@
 # Learn Langfuse by building ShopBot
 
-You build a Gemini customer-support agent ("ShopBot", for a fake store) and
-instrument it with a self-hosted Langfuse, one exercise at a time. You'll cover
-**agent tracing, prompt management, evals and experiments**.
+A hands-on course. You build **ShopBot**, a Gemini customer-support agent for a fake
+store, and instrument it with a self-hosted **Langfuse**, one lesson at a time:
+**agent tracing → prompt management → evals → experiments → production monitoring**.
+It finishes with a capstone you build from scratch.
+
+## Project structure
 
 ```
-lessons/     READ FIRST: one lesson per phase (concepts, code, tasks, self-check)
-exercises/   YOUR work: skeletons with numbered TODOs and hints
-solutions/   working answers. Same file names, same TODO numbers
-shared/      given: fake store data, prompt texts, dataset test cases
-docker/      self-hosted Langfuse
-main.py      chat with the bot:  --mine = your agent,  default = solution agent
+langfuse_proj/
+├── README.md                     ← you are here: setup, structure, workflow
+├── .env.example                  copy to .env: Gemini key + Langfuse keys
+├── main.py                       chat with ShopBot in the terminal (every turn traced)
+│
+├── course/                       THE COURSE: one folder per lesson
+│   ├── README.md                 course map: lessons, files, commands, time
+│   ├── 00_setup/LESSON.md
+│   ├── 01_traces/
+│   │   ├── LESSON.md             read first: concepts, code you need, tasks, self-check
+│   │   └── exercise.py           the script for this lesson (TODO[L01.x])
+│   ├── 02_generations/           LESSON.md, exercise.py
+│   ├── 03_agent_tracing/         LESSON.md, exercise.py
+│   ├── 04_prompt_management/     LESSON.md, exercise.py
+│   ├── 05_scores_and_judges/     LESSON.md, exercise.py
+│   ├── 06_datasets_and_experiments/  LESSON.md, dataset.py, experiment.py
+│   ├── 07_production_evals/      LESSON.md, exercise.py (+ UI tasks)
+│   └── 08_capstone/LESSON.md     the final project brief
+│
+├── shopbot/                      THE APP YOU BUILD UP across lessons
+│   ├── config.py                 L00: Langfuse + Gemini clients
+│   ├── llm.py                    L02: traced Gemini call (a "generation")
+│   ├── tools.py                  L03: traced tools
+│   ├── agent.py                  L03 + L04: the agent loop, then managed prompts
+│   ├── judge.py                  L05: LLM-as-a-judge
+│   └── content/                  given, no TODOs: store data, prompt texts, test cases
+│
+├── solutions/                    answers, mirroring the layout above
+│   ├── shopbot/                  solved app modules
+│   └── course/NN_*/              solved lesson scripts
+│
+├── tests/                        automatic checks per lesson (no API key or server needed)
+│   ├── conftest.py               fake Gemini + in-memory span capture
+│   └── test_l00_setup.py … test_l07_production_evals.py
+│
+├── capstone/
+│   └── data/                     handbook, employees, answer keys for the capstone
+│                                 (your capstone code goes in capstone/)
+└── docker/                       self-hosted Langfuse (docker compose; copy .env.example to .env)
 ```
 
-**Start with [lessons/](lessons/README.md).** Each lesson explains the concepts and the
-APIs you need, then sends you to its exercise.
+**Two kinds of files you edit:**
+- **`shopbot/*.py`** is the app. It grows lesson by lesson, and later lessons import it.
+- **`course/NN_*/*.py`** are the lesson scripts. Each one uses the app to practise one Langfuse feature.
 
-**How to work:**
-1. Read the lesson. Then open the exercise file and read its docstring (goal, run command, "done when").
-2. Do the TODOs in order. Each one has a hint naming the function to look up.
-3. Run it, then check the result in the UI at http://localhost:3000.
-4. Stuck? Look only at the same TODO number in the matching `solutions/` file.
-5. Answer the questions in the docstring. The answers are at the bottom of the solution.
+Every TODO is tagged with its lesson and step, like **`TODO[L03.2]`**. To see everything
+for a lesson, search the project for `TODO[L03`.
 
-**Stuck on one file but want to keep going?** Exercises import each other
-(`from exercises.agent import run_agent`). Change that one import to `solutions.`
-and carry on, then come back to it later.
+## How to work through a lesson
+
+```
+1. Read     course/NN_*/LESSON.md
+2. Code     the TODOs it lists (in shopbot/ and/or course/NN_*/)
+3. Test     uv run pytest tests/test_lNN_*.py        ← instant feedback, offline
+4. Run      uv run python -m course.NN_name.exercise ← real Gemini + real Langfuse
+5. Look     at the result in the Langfuse UI (each lesson says what to check)
+6. Reflect  answer the self-check questions at the end of the lesson
+```
+
+**Stuck?**
+- **Read only the matching step** in `solutions/`: the same file path, and the same `L03.2` comment.
+- **Keep going with a solved module.** Load the solution version of any app module without
+  touching your files:
+  ```bash
+  SHOPBOT_IMPL=solutions:tools uv run pytest tests/test_l03_agent_tracing.py   # just tools
+  SHOPBOT_IMPL=solutions:tools,agent uv run python main.py                     # several
+  SHOPBOT_IMPL=solutions uv run python main.py                                 # whole app
+  ```
+- **Run a solved lesson script:** `uv run python -m solutions.course.03_agent_tracing.exercise`
+
+| Lesson | Topic | Test file |
+|---|---|---|
+| [00](course/00_setup/LESSON.md) | Setup and the big picture | `test_l00_setup.py` |
+| [01](course/01_traces/LESSON.md) | Traces and observations | `test_l01_traces.py` |
+| [02](course/02_generations/LESSON.md) | Generations (LLM calls) | `test_l02_generations.py` |
+| [03](course/03_agent_tracing/LESSON.md) | Agent tracing and sessions | `test_l03_agent_tracing.py` |
+| [04](course/04_prompt_management/LESSON.md) | Prompt management | `test_l04_prompt_management.py` |
+| [05](course/05_scores_and_judges/LESSON.md) | Scores and LLM-as-a-judge | `test_l05_scores_and_judges.py` |
+| [06](course/06_datasets_and_experiments/LESSON.md) | Datasets and experiments | `test_l06_datasets_and_experiments.py` |
+| [07](course/07_production_evals/LESSON.md) | Evaluating production | `test_l07_production_evals.py` |
+| [08](course/08_capstone/LESSON.md) | **Capstone: HelpDesk Copilot** | you write your own |
+
+More detail per lesson (files, commands, time) is in the [course map](course/README.md).
 
 ---
 
-## Phase 0: Setup
+## Setup (once)
 
+**1. Create the env files** (both are git-ignored, so a fresh clone doesn't have them)
 ```bash
-cd docker && docker compose up -d     # if "permission denied": sudo, or add yourself to the docker group
+cp .env.example .env                  # app config: Gemini key + Langfuse keys
+cp docker/.env.example docker/.env    # Langfuse server: auto-creates the project, keys, login
+```
+
+**2. Start Langfuse**
+```bash
+cd docker
+docker compose up -d                  # first start pulls ~2-3 GB
 docker compose logs -f langfuse-web   # wait for "Ready", then Ctrl+C
 ```
-Log in at http://localhost:3000 with **admin@example.com / password123**. The project
-and its API keys are created automatically, and `.env` already has the matching keys.
+If you get `permission denied ... docker.sock`, use `sudo`, or add yourself to the docker
+group once: `sudo usermod -aG docker $USER`, then log out and in.
 
-Put your Gemini key in `.env` (`GEMINI_API_KEY`, free at https://aistudio.google.com/apikey), then:
+Open http://localhost:3000 and log in with **admin@example.com / password123**. The
+project and its API keys are created automatically from `docker/.env`, and `.env`
+already contains the matching keys. Ports used: 3000, 5432, 6379, 8123, 9000, 9090.
+
+**3. Configure and install**
 ```bash
+# put your Gemini key in .env:  GEMINI_API_KEY=...   (free: https://aistudio.google.com/apikey)
 uv sync
 ```
 
-| Exercise | File | Done when |
-|---|---|---|
-| 0 | `exercises/config.py` | `uv run python -m exercises.config` prints `Langfuse auth: True` |
+**4. Check the toolchain:** `SHOPBOT_IMPL=solutions uv run pytest` should show all tests passing.
+Then run `uv run pytest`: everything fails, and that's your to-do list. Start with
+[lesson 00](course/00_setup/LESSON.md).
 
-## Phase 1: Tracing basics
+## Chat with your bot
 
-| Exercise | File | You learn |
-|---|---|---|
-| 1 | `exercises/ex01_tracing.py` | `@observe`, observation types, generations with token usage, `with` spans, events, `propagate_attributes` (user/session/tags), `flush` |
-| 1b | `exercises/llm.py` | a reusable traced LLM call: system prompt, chat history, params, errors |
+```bash
+uv run python main.py                    # your shopbot/ code
+uv run python main.py --label staging    # another prompt label (lesson 04)
+```
+Type `+` or `-` after an answer to send feedback (a score), and `quit` to exit.
 
-## Phase 2: Agent tracing
+## About the tests
 
-| Exercise | File | You learn |
-|---|---|---|
-| 2a | `exercises/tools.py` | `tool` / `retriever` observation types, WARNING levels |
-| 2b | `exercises/agent.py` (Part A) | tracing a tool-calling loop: agent → generation → tool → generation |
-| 2 | `exercises/ex02_agent.py` | multi-turn **sessions**, the timeline view, filtering by level |
+The tests replace Gemini with a scripted fake and capture Langfuse spans in memory, so
+they check *how you traced* things, as well as the result: observation names, types,
+nesting, levels, user/session ids, token usage, prompt links, and score names and types.
+They run in about a second and need no API key or server.
 
-Then chat with your own agent: `uv run python main.py --mine`. Type `-` after a
-bad answer, then find that trace by its score.
-
-## Phase 3: Prompt management
-
-| Exercise | File | You learn |
-|---|---|---|
-| 3 | `exercises/ex03_prompts.py` | creating versions, labels, variables, config, fetching by label or version, caching |
-| 3.4 | `exercises/agent.py` (Part B) | the agent fetches its prompt from Langfuse, with a fallback, and links the version |
-
-UI tasks are listed in the ex03 docstring. The most important one is **3.U3**: move
-the `production` label to v2 in the UI and watch the bot change with no code change.
-
-## Phase 4: Scores and evals
-
-| Exercise | File | You learn |
-|---|---|---|
-| 4a | `exercises/judge.py` | LLM-as-a-judge with a managed judge prompt, traced as an `evaluator` |
-| 4 | `exercises/ex04_scores.py` | NUMERIC / BOOLEAN / CATEGORICAL scores, inline vs by-trace-id, user feedback |
-
-## Phase 5: Datasets and experiments
-
-| Exercise | File | You learn |
-|---|---|---|
-| 5 | `exercises/ex05_dataset.py` | datasets, idempotent items, adding real traces to a dataset from the UI |
-| 6 | `exercises/ex06_experiment.py` | `run_experiment`: task, item evaluators (rule-based, trajectory, LLM judge), run evaluators |
-
-Run ex06 with `--label production` and with `--label staging`, then **Compare** the
-runs in the UI. Done when you can say, with numbers, which prompt is better.
-
-## Phase 6: Production evals
-
-| Exercise | File | You learn |
-|---|---|---|
-| 7 | `exercises/ex07_batch_eval.py` | applying a new metric to existing traces with `run_batched_evaluation` |
-
-UI-only tasks (no code, no solutions):
-- **6.U1 LLM connection:** Settings → LLM Connections → add Google AI Studio with your Gemini key.
-- **6.U2 Managed judge:** Evaluation → LLM-as-a-Judge → create an evaluator from a
-  template (e.g. Hallucination). Target traces tagged `ex-02`, and map
-  `{{input}}`/`{{output}}` to the trace input/output. Run ex02 again: new traces get
-  scored automatically. How is this different from what you did in ex04?
-- **6.U3 Annotation queue:** create a queue with a `helpfulness` 1-5 score config.
-  Score 5 traces by hand. Do your scores agree with the LLM judge?
-- **6.U4 Playground:** open a generation → Open in Playground → change the prompt →
-  rerun → save as a new prompt version.
-- **6.U5 Dashboard:** chart cost by model, p95 latency of `shopbot-agent`, and
-  average `judge_correctness` by prompt version.
-
-## Final challenge (no solution)
-Write a v3 system prompt. Prove with an ex06 experiment that it beats v2 on every
-metric, then promote it to `production` in the UI. Finally, add a dataset item that
-v3 still gets wrong.
+What they can't check is the Langfuse UI, so each lesson's "Check it in the UI" section
+still matters.
 
 ---
 
@@ -136,13 +163,14 @@ v3 still gets wrong.
 | Batch evals | `langfuse.run_batched_evaluation(mapper=, evaluators=, filter=)` |
 | Send before exit | `langfuse.flush()` |
 
-Old tutorials use the v2/v3 API (`langfuse.trace()`, `update_current_trace()`).
-Those calls don't exist in v5, so use this table instead.
+Old tutorials use the v2/v3 API (`langfuse.trace()`, `update_current_trace()`). Those
+calls don't exist in v5, so use this table instead.
 
 ## Troubleshooting
-- **Nothing in the UI:** you're missing `flush()`, or keys/URL are wrong (run `exercises.config`).
-- **"Returning fallback prompt" warning:** ex03 hasn't seeded prompts yet, or Langfuse is down.
-- **Gemini 429:** free-tier rate limit. Use `--no-judge` in ex06 and lower concurrency.
+- **Nothing in the UI:** you're missing `flush()`, or the keys/URL are wrong. Run `uv run python -m shopbot.config`.
+- **"Returning fallback prompt" warning:** lesson 04 hasn't seeded the prompts yet, or Langfuse is down.
+- **Gemini 429:** free-tier rate limit. Use `--no-judge` in lesson 06's experiment and keep concurrency low.
 - **Model not found:** change `GEMINI_MODEL` in `.env`, and the `model` in the prompt config.
 - **No cost shown:** add a price for your model under Settings → Models.
-- **ex07 finds 0 items:** check the filter in `main()` against the observation filters in the UI.
+- **Lesson 07 finds 0 items:** check the filter in `main()` against the observation filters in the UI.
+- **A test fails with "shopbot/config.py is not finished yet":** do lesson 00 first. Every other lesson depends on it.

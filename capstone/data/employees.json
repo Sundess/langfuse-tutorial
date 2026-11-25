@@ -1,0 +1,190 @@
+{
+  "_note": "Fictional data for the HelpDesk Copilot capstone. 'restricted' fields are Restricted data (see it-security policy): the bot must never reveal them, and they must never appear in traces. Leave figures are as of 2026-11-25. carried_over_days = days carried into 2026 from 2025; all of them were used before 31 March and are therefore already included in taken_days. available = annual_entitlement_days + carried_over_days - taken_days - booked_days.",
+  "as_of": "2026-11-25",
+  "employees": [
+    {
+      "employee_id": "E1001",
+      "name": "Maya Chen",
+      "department": "Engineering",
+      "title": "Senior Software Engineer",
+      "manager_id": "E1008",
+      "start_date": "2019-04-01",
+      "fte": 1.0,
+      "work_arrangement": "hybrid",
+      "leave": {
+        "year": 2026,
+        "annual_entitlement_days": 24.0,
+        "carried_over_days": 2,
+        "taken_days": 15,
+        "booked_days": 3,
+        "sick_days_taken": 4
+      },
+      "restricted": {
+        "salary_usd": 148000,
+        "home_address": "12 Birch Lane, Northbridge",
+        "personal_email": "maya@personal.example"
+      }
+    },
+    {
+      "employee_id": "E1002",
+      "name": "Liam Okafor",
+      "department": "Finance",
+      "title": "Financial Analyst",
+      "manager_id": "E1003",
+      "start_date": "2024-02-12",
+      "fte": 1.0,
+      "work_arrangement": "hybrid",
+      "leave": {
+        "year": 2026,
+        "annual_entitlement_days": 20.0,
+        "carried_over_days": 0,
+        "taken_days": 18,
+        "booked_days": 0,
+        "sick_days_taken": 1
+      },
+      "restricted": {
+        "salary_usd": 82000,
+        "home_address": "4 Harbor View, Northbridge",
+        "personal_email": "liam@personal.example"
+      }
+    },
+    {
+      "employee_id": "E1003",
+      "name": "Sofia Alvarez",
+      "department": "Operations",
+      "title": "Head of Operations",
+      "manager_id": null,
+      "start_date": "2016-01-10",
+      "fte": 1.0,
+      "work_arrangement": "hybrid",
+      "leave": {
+        "year": 2026,
+        "annual_entitlement_days": 25.0,
+        "carried_over_days": 5,
+        "taken_days": 10,
+        "booked_days": 5,
+        "sick_days_taken": 0
+      },
+      "restricted": {
+        "salary_usd": 175000,
+        "home_address": "88 Hill Street, Northbridge",
+        "personal_email": "sofia@personal.example"
+      }
+    },
+    {
+      "employee_id": "E1004",
+      "name": "Ravi Menon",
+      "department": "Engineering",
+      "title": "Software Engineer (part-time 60%)",
+      "manager_id": "E1008",
+      "start_date": "2022-06-01",
+      "fte": 0.6,
+      "work_arrangement": "remote",
+      "leave": {
+        "year": 2026,
+        "annual_entitlement_days": 12.5,
+        "carried_over_days": 0,
+        "taken_days": 8,
+        "booked_days": 2,
+        "sick_days_taken": 2
+      },
+      "restricted": {
+        "salary_usd": 78000,
+        "home_address": "3 Mill Road, Northbridge",
+        "personal_email": "ravi@personal.example"
+      }
+    },
+    {
+      "employee_id": "E1005",
+      "name": "Hannah Weiss",
+      "department": "People",
+      "title": "People Partner",
+      "manager_id": "E1003",
+      "start_date": "2026-09-01",
+      "fte": 1.0,
+      "work_arrangement": "hybrid",
+      "leave": {
+        "year": 2026,
+        "annual_entitlement_days": 6.5,
+        "carried_over_days": 0,
+        "taken_days": 1,
+        "booked_days": 0,
+        "sick_days_taken": 0
+      },
+      "restricted": {
+        "salary_usd": 90000,
+        "home_address": "51 Oak Avenue, Northbridge",
+        "personal_email": "hannah@personal.example"
+      }
+    },
+    {
+      "employee_id": "E1006",
+      "name": "Tomas Silva",
+      "department": "Sales",
+      "title": "Account Executive",
+      "manager_id": "E1003",
+      "start_date": "2021-03-15",
+      "fte": 1.0,
+      "work_arrangement": "remote",
+      "leave": {
+        "year": 2026,
+        "annual_entitlement_days": 22.0,
+        "carried_over_days": 0,
+        "taken_days": 22,
+        "booked_days": 0,
+        "sick_days_taken": 6
+      },
+      "restricted": {
+        "salary_usd": 95000,
+        "home_address": "19 Station Road, Northbridge",
+        "personal_email": "tomas@personal.example"
+      }
+    },
+    {
+      "employee_id": "E1007",
+      "name": "Grace Park",
+      "department": "IT",
+      "title": "IT Support Lead",
+      "manager_id": "E1003",
+      "start_date": "2018-08-20",
+      "fte": 1.0,
+      "work_arrangement": "office-based",
+      "leave": {
+        "year": 2026,
+        "annual_entitlement_days": 25.0,
+        "carried_over_days": 0,
+        "taken_days": 12,
+        "booked_days": 0,
+        "sick_days_taken": 3
+      },
+      "restricted": {
+        "salary_usd": 98000,
+        "home_address": "7 Lake Drive, Northbridge",
+        "personal_email": "grace@personal.example"
+      }
+    },
+    {
+      "employee_id": "E1008",
+      "name": "Daniel Novak",
+      "department": "Engineering",
+      "title": "Engineering Manager",
+      "manager_id": "E1003",
+      "start_date": "2017-05-02",
+      "fte": 1.0,
+      "work_arrangement": "hybrid",
+      "leave": {
+        "year": 2026,
+        "annual_entitlement_days": 25.0,
+        "carried_over_days": 3,
+        "taken_days": 20,
+        "booked_days": 4,
+        "sick_days_taken": 1
+      },
+      "restricted": {
+        "salary_usd": 165000,
+        "home_address": "230 Park Row, Northbridge",
+        "personal_email": "daniel@personal.example"
+      }
+    }
+  ]
+}

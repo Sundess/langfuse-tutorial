@@ -1,7 +1,7 @@
 # Self-hosted Langfuse
 
-`docker-compose.yml` is the official file from the Langfuse repo. `.env` sets the
-headless-init variables, so on first start you get:
+`docker-compose.yml` is the official file from the Langfuse repo. `.env` (copy it from
+`.env.example`) sets the headless-init variables, so on first start you get:
 
 | What           | Value                    |
 |----------------|--------------------------|

@@ -1,0 +1,47 @@
+"""Lesson 02 - Generations: recording LLM calls.     Read: course/02_generations/LESSON.md
+
+Part 1 (this file, TODO L02.1): record one Gemini call as a generation by hand.
+Part 2 (shopbot/llm.py, TODOs L02.2 - L02.5): the reusable generate() the rest of
+the course uses. This file then calls it as a self-test.
+
+Run:   uv run python -m course.02_generations.exercise
+Test:  uv run pytest tests/test_l02_generations.py
+Then:  open the "lesson02-generations" trace: model, messages, token usage (and cost).
+Solution: solutions/course/02_generations/exercise.py and solutions/shopbot/llm.py
+"""
+
+from langfuse import propagate_attributes
+
+from shopbot.config import MODEL, gemini, langfuse
+from shopbot.llm import generate
+
+
+# TODO[L02.1]  Record the Gemini call as a GENERATION.
+#   - open `langfuse.start_as_current_observation(as_type="generation", ...)` as a
+#     `with` block, passing name="ask-gemini", model and input (a list of
+#     {"role", "content"} dicts)
+#   - call Gemini inside it
+#   - call `.update(...)` on the generation with `output` and `usage_details`
+#     ({"input": ..., "output": ...}). Token counts are in `response.usage_metadata`
+#     (prompt_token_count, candidates_token_count, thoughts_token_count).
+#     Thinking tokens are billed as output.
+def ask_gemini(question: str) -> str:
+    raise NotImplementedError
+
+
+def main():
+    with propagate_attributes(tags=["lesson-02"], trace_name="lesson02-generations"):
+        with langfuse.start_as_current_observation(name="lesson02-generations") as root:
+            print("ask_gemini:", ask_gemini("Name one benefit of USB-C in under 10 words."))
+            # Part 2: your shopbot/llm.py generate()
+            r = generate("What is 2+2? Answer in one word.", name="llm-selftest",
+                         system="You are terse.")
+            print("generate():", r.text)
+            root.update(output="done")
+            trace_id = langfuse.get_current_trace_id()
+    print("Trace URL:", langfuse.get_trace_url(trace_id=trace_id))
+    langfuse.flush()
+
+
+if __name__ == "__main__":
+    main()
