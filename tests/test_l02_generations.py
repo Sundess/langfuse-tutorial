@@ -2,12 +2,13 @@
 
 import pytest
 
-from tests.conftest import course_module, text_response
+from tests.conftest import course_module
 
 
 @pytest.fixture
 def llm():
     import shopbot.llm
+
     return shopbot.llm
 
 
@@ -33,14 +34,18 @@ def test_generate_records_messages_and_params(llm, fake_gemini, spans):  # L02.2
     assert isinstance(gen.input, list), "L02.2: input should be a list of messages"
     assert gen.input[0] == {"role": "system", "content": "be terse"}, "L02.2: system message first"
     assert gen.input[1]["role"] == "user" and gen.input[1]["content"] == "hello there"
-    assert float(gen.model_parameters.get("temperature")) == 0.3, "L02.3: model_parameters={'temperature': ...}"
+    assert float(gen.model_parameters.get("temperature")) == 0.3, (
+        "L02.3: model_parameters={'temperature': ...}"
+    )
     assert gen.model
 
 
 def test_generate_records_output_and_usage(llm, fake_gemini, spans):  # L02.5
     llm.generate("hi", name="t-gen")
     gen = spans.one("t-gen")
-    assert gen.output == {"role": "assistant", "content": "fake answer"}, "L02.5: output via _content_to_message"
+    assert gen.output == {"role": "assistant", "content": "fake answer"}, (
+        "L02.5: output via _content_to_message"
+    )
     assert gen.usage == {"input": 11, "output": 10, "total": 21}, "L02.5: input / output(+thoughts) / total"
 
 

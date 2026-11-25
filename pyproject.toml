@@ -11,4 +11,22 @@ dependencies = [
 [dependency-groups]
 dev = [
     "pytest>=9.2.0",
+    "ruff>=0.17.6",
 ]
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+
+[tool.ruff.lint]
+# pycodestyle, pyflakes, isort, pyupgrade, bugbear, simplify
+select = ["E", "F", "W", "I", "UP", "B", "SIM"]
+
+[tool.ruff.lint.per-file-ignores]
+# These set env vars (SHOPBOT_IMPL, test credentials) before importing shopbot on purpose.
+"solutions/course/**/*.py" = ["E402"]
+"tests/conftest.py" = ["E402"]
+# Exercise skeletons: imports, variables and loop variables look unused until you finish
+# the TODOs. Don't let ruff --fix delete them.
+"course/**/*.py" = ["F401", "F841", "B007"]
+"shopbot/{config,llm,tools,agent,judge}.py" = ["F401", "F841", "B007"]

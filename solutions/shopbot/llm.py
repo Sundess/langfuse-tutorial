@@ -26,8 +26,7 @@ def _content_to_message(content: types.Content | str) -> dict:
         if part.function_call:
             calls.append({"name": part.function_call.name, "args": part.function_call.args})
         if part.function_response:
-            results.append({"name": part.function_response.name,
-                            "response": part.function_response.response})
+            results.append({"name": part.function_response.name, "response": part.function_response.response})
     role = "assistant" if content.role == "model" else "user"
     if results:
         return {"role": "tool", "content": results}

@@ -13,7 +13,8 @@ evidence instead of vibes.
 
 Run:  uv run python -m solutions.course.06_datasets_and_experiments.experiment --label production
       uv run python -m solutions.course.06_datasets_and_experiments.experiment --label staging
-      uv run python -m solutions.course.06_datasets_and_experiments.experiment --label staging --no-judge   (cheaper)
+      uv run python -m solutions.course.06_datasets_and_experiments.experiment --label staging --no-judge
+      (--no-judge skips the LLM judge: cheaper)
 Then: Datasets -> shopbot-qa -> Runs. Select both runs -> Compare.
 """
 
@@ -31,10 +32,10 @@ from shopbot.config import langfuse
 from shopbot.content.dataset_items import DATASET_NAME
 from shopbot.judge import judge_answer
 
-
 # ---- item-level evaluators ---------------------------------------------------
 # Signature is fixed by the SDK: keyword args input, output, expected_output,
 # metadata (+ **kwargs). `output` is whatever the task returned.
+
 
 def must_contain(*, output, metadata, **kwargs) -> Evaluation:
     """Deterministic: fraction of required substrings present in the answer."""
@@ -53,18 +54,22 @@ def correct_tool(*, output, metadata, **kwargs) -> Evaluation:
     Evaluating the agent's *trajectory*, not just its final answer."""
     expected = (metadata or {}).get("expected_tool")
     called = output["tools_called"]
-    return Evaluation(name="correct_tool", value=expected in called, data_type="BOOLEAN",
-                      comment=f"expected {expected}, called {called}")
+    return Evaluation(
+        name="correct_tool",
+        value=expected in called,
+        data_type="BOOLEAN",
+        comment=f"expected {expected}, called {called}",
+    )
 
 
 def llm_judge(*, input, output, expected_output, **kwargs) -> Evaluation:
     """Model-based: Gemini grades the answer against the reference (1-5)."""
     verdict = judge_answer(input, output["answer"], expected_output)
-    return Evaluation(name="judge_correctness", value=verdict["score"],
-                      comment=verdict["reasoning"])
+    return Evaluation(name="judge_correctness", value=verdict["score"], comment=verdict["reasoning"])
 
 
 # ---- run-level evaluator -----------------------------------------------------
+
 
 def pass_rate(*, item_results, **kwargs) -> Evaluation:
     """Aggregate: share of items that used the right tool AND contained all facts."""
@@ -74,8 +79,9 @@ def pass_rate(*, item_results, **kwargs) -> Evaluation:
         if scores.get("correct_tool") and scores.get("must_contain") == 1.0:
             passed += 1
     total = len(item_results) or 1
-    return Evaluation(name="pass_rate", value=passed / total,
-                      comment=f"{passed}/{len(item_results)} items passed")
+    return Evaluation(
+        name="pass_rate", value=passed / total, comment=f"{passed}/{len(item_results)} items passed"
+    )
 
 
 def main():

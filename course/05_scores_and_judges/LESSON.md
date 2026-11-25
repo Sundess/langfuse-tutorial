@@ -1,5 +1,14 @@
 # Lesson 05: Scores and LLM-as-a-judge
 
+> **Files for this lesson**
+>
+> | File | What you do |
+> |---|---|
+> | **`shopbot/judge.py`** | **edit:** TODOs `L05.1`–`L05.4` (the LLM judge) |
+> | **`course/05_scores_and_judges/exercise.py`** | **edit:** TODOs `L05.5`–`L05.9` (scores) |
+> | `tests/test_l05_scores_and_judges.py` | run it, don't edit |
+> | `solutions/shopbot/judge.py`, `solutions/course/05_scores_and_judges/exercise.py` | the answers: look only if you're stuck |
+
 ## Why it matters
 
 Tracing shows you *what* happened. It doesn't tell you whether it was *good*.
@@ -94,10 +103,9 @@ A judge is an LLM call that grades another LLM's output. Design choices:
 @observe()
 def answer_question(q):
     ans = agent(q)
-    langfuse.score_current_trace(name="has_citation", value=1 if "[1]" in ans else 0,
-                                 data_type="BOOLEAN")
+    langfuse.score_current_trace(name="has_citation", value=1 if "[1]" in ans else 0, data_type="BOOLEAN")
     langfuse.score_current_trace(name="tone", value="formal", data_type="CATEGORICAL")
-    langfuse.score_current_span(name="answer_chars", value=len(ans))   # on this observation
+    langfuse.score_current_span(name="answer_chars", value=len(ans))  # on this observation
     return ans
 ```
 
@@ -120,17 +128,23 @@ langfuse.create_score(
 ### A judge with structured output
 
 ```python
-SCHEMA = {"type": "object",
-          "properties": {"score": {"type": "integer", "minimum": 1, "maximum": 5},
-                         "reasoning": {"type": "string"}},
-          "required": ["score", "reasoning"]}
+SCHEMA = {
+    "type": "object",
+    "properties": {"score": {"type": "integer", "minimum": 1, "maximum": 5}, "reasoning": {"type": "string"}},
+    "required": ["score", "reasoning"],
+}
+
 
 @observe(as_type="evaluator", name="tone-judge")
 def judge_tone(text: str) -> dict:
     p = langfuse.get_prompt("tone-judge", fallback="Rate the politeness of: {{text}} ...")
-    resp = generate(p.compile(text=text), name="judge-call",
-                    temperature=0.0, json_schema=SCHEMA,
-                    prompt=None if p.is_fallback else p)
+    resp = generate(
+        p.compile(text=text),
+        name="judge-call",
+        temperature=0.0,
+        json_schema=SCHEMA,
+        prompt=None if p.is_fallback else p,
+    )
     try:
         v = json.loads(resp.text)
         return {"score": int(v["score"]), "reasoning": v["reasoning"]}
@@ -143,8 +157,9 @@ Then attach the verdict to the trace being judged:
 
 ```python
 verdict = judge_tone(answer)
-langfuse.create_score(trace_id=answer_trace_id, name="politeness",
-                      value=verdict["score"], comment=verdict["reasoning"])
+langfuse.create_score(
+    trace_id=answer_trace_id, name="politeness", value=verdict["score"], comment=verdict["reasoning"]
+)
 ```
 
 Note that the judge call runs in **its own trace**: you call it after the agent's

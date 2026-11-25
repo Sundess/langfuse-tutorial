@@ -74,12 +74,17 @@ def ensure_prompt(name: str, text: str, labels: list[str], config: dict, message
 
 def main():
     print("1) Seeding prompts")
-    ensure_prompt(SYSTEM_PROMPT_NAME, SYSTEM_PROMPT_V1, ["production"], SYSTEM_PROMPT_CONFIG,
-                  "v1: minimal instructions")
-    ensure_prompt(SYSTEM_PROMPT_NAME, SYSTEM_PROMPT_V2, ["staging"], SYSTEM_PROMPT_CONFIG,
-                  "v2: explicit tool-use and grounding rules")
-    ensure_prompt(JUDGE_PROMPT_NAME, JUDGE_PROMPT, ["production"], JUDGE_PROMPT_CONFIG,
-                  "judge v1")
+    ensure_prompt(
+        SYSTEM_PROMPT_NAME, SYSTEM_PROMPT_V1, ["production"], SYSTEM_PROMPT_CONFIG, "v1: minimal instructions"
+    )
+    ensure_prompt(
+        SYSTEM_PROMPT_NAME,
+        SYSTEM_PROMPT_V2,
+        ["staging"],
+        SYSTEM_PROMPT_CONFIG,
+        "v2: explicit tool-use and grounding rules",
+    )
+    ensure_prompt(JUDGE_PROMPT_NAME, JUDGE_PROMPT, ["production"], JUDGE_PROMPT_CONFIG, "judge v1")
 
     print("\n2) Fetching by label and by version")
     prod = langfuse.get_prompt(SYSTEM_PROMPT_NAME, label="production", cache_ttl_seconds=0)

@@ -1,5 +1,16 @@
 # Lesson 06: Datasets and experiments
 
+> **Files for this lesson**
+>
+> | File | What you do |
+> |---|---|
+> | **`course/06_datasets_and_experiments/dataset.py`** | **edit:** TODOs `L06.1`–`L06.2` |
+> | **`course/06_datasets_and_experiments/experiment.py`** | **edit:** TODOs `L06.3`–`L06.8` |
+> | `shopbot/content/dataset_items.py` | read only: the 9 test cases |
+> | Langfuse UI | UI task `L06.U1` (add a real trace to the dataset) |
+> | `tests/test_l06_datasets_and_experiments.py` | run it, don't edit |
+> | `solutions/course/06_datasets_and_experiments/dataset.py`, `.../experiment.py` | the answers: look only if you're stuck |
+
 ## Why it matters
 
 You changed the prompt. Is the bot better now? Checking three questions by hand
@@ -77,13 +88,13 @@ prompt calls. For an agent with tools and code, run experiments from the SDK, as
 
 ```python
 try:
-    langfuse.get_dataset("faq-bot-tests")              # raises if missing
+    langfuse.get_dataset("faq-bot-tests")  # raises if missing
 except Exception:
     langfuse.create_dataset(name="faq-bot-tests", description="FAQ regression set")
 
 langfuse.create_dataset_item(
     dataset_name="faq-bot-tests",
-    id="opening-hours",                                # stable → upsert
+    id="opening-hours",  # stable → upsert
     input="When are you open on Sunday?",
     expected_output="Closed on Sundays.",
     metadata={"category": "hours", "must_contain": ["closed"]},
@@ -102,6 +113,7 @@ for item in ds.items:
 
 ```python
 from langfuse import Evaluation
+
 
 def exact_match(*, input, output, expected_output, metadata, **kwargs) -> Evaluation:
     return Evaluation(
@@ -130,19 +142,20 @@ Each `r` in `item_results` has `.item`, `.output`, `.evaluations` and `.trace_id
 
 ```python
 def task(*, item, **kwargs):
-    return my_bot(item.input)                  # dataset items: attribute access
+    return my_bot(item.input)  # dataset items: attribute access
+
 
 result = ds.run_experiment(
-    name="faq-bot-prompt-test",                # groups related runs
-    run_name="prompt-v2",                      # this variant; same name again = same run
+    name="faq-bot-prompt-test",  # groups related runs
+    run_name="prompt-v2",  # this variant; same name again = same run
     description="v2 adds opening-hours rules",
     task=task,
     evaluators=[exact_match],
     run_evaluators=[avg_exact],
-    max_concurrency=2,                         # parallel items; mind rate limits
+    max_concurrency=2,  # parallel items; mind rate limits
     metadata={"prompt_version": "2"},
 )
-print(result.format())                         # summary table in the terminal
+print(result.format())  # summary table in the terminal
 langfuse.flush()
 ```
 

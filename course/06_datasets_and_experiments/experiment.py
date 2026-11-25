@@ -20,8 +20,8 @@ from langfuse import Evaluation
 
 from shopbot.agent import run_agent
 from shopbot.config import langfuse
-from shopbot.judge import judge_answer
 from shopbot.content.dataset_items import DATASET_NAME
+from shopbot.judge import judge_answer
 
 # Evaluator signature is fixed by the SDK: keyword-only args
 #   input, output, expected_output, metadata, **kwargs

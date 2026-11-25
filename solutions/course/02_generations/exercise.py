@@ -35,14 +35,15 @@ def ask_gemini(question: str) -> str:
 
 
 def main():
-    with propagate_attributes(tags=["lesson-02"], trace_name="lesson02-generations"):
-        with langfuse.start_as_current_observation(name="lesson02-generations") as root:
-            print("ask_gemini:", ask_gemini("Name one benefit of USB-C in under 10 words."))
-            r = generate("What is 2+2? Answer in one word.", name="llm-selftest",
-                         system="You are terse.")
-            print("generate():", r.text)
-            root.update(output="done")
-            trace_id = langfuse.get_current_trace_id()
+    with (
+        propagate_attributes(tags=["lesson-02"], trace_name="lesson02-generations"),
+        langfuse.start_as_current_observation(name="lesson02-generations") as root,
+    ):
+        print("ask_gemini:", ask_gemini("Name one benefit of USB-C in under 10 words."))
+        r = generate("What is 2+2? Answer in one word.", name="llm-selftest", system="You are terse.")
+        print("generate():", r.text)
+        root.update(output="done")
+        trace_id = langfuse.get_current_trace_id()
     print("Trace URL:", langfuse.get_trace_url(trace_id=trace_id))
     langfuse.flush()
 

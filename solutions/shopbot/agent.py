@@ -12,12 +12,12 @@ One call to run_agent() produces one trace that looks like:
 from google.genai import types
 from langfuse import observe
 
+from shopbot.config import MODEL, langfuse
 from shopbot.content.prompt_texts import (
     SYSTEM_PROMPT_CONFIG,
     SYSTEM_PROMPT_NAME,
     SYSTEM_PROMPT_V1,
 )
-from shopbot.config import MODEL, langfuse
 from shopbot.llm import generate
 from shopbot.tools import GEMINI_TOOLS, TOOL_FUNCTIONS
 

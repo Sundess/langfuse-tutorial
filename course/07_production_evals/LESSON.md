@@ -1,5 +1,14 @@
 # Lesson 07: Evaluating production
 
+> **Files for this lesson**
+>
+> | File | What you do |
+> |---|---|
+> | **`course/07_production_evals/exercise.py`** | **edit:** TODOs `L07.1`–`L07.4` |
+> | Langfuse UI | UI tasks `L07.U1`–`L07.U5` (listed under *Your task*) |
+> | `tests/test_l07_production_evals.py` | run it, don't edit |
+> | `solutions/course/07_production_evals/exercise.py` | the answer: look only if you're stuck (UI tasks have no solutions) |
+
 ## Why it matters
 
 Your dataset covers the cases you thought of. Real users send the ones you didn't.
@@ -94,27 +103,31 @@ version, and the share of negative user feedback.
 import json
 from langfuse import Evaluation, EvaluatorInputs
 
+
 def mapper(*, item, **kwargs) -> EvaluatorInputs:
     # item = one observation from the API; input/output are raw JSON strings
     inp = json.loads(item.input) if item.input else {}
     out = json.loads(item.output) if item.output else {}
-    return EvaluatorInputs(input=inp, output=out, expected_output=None,
-                           metadata={"trace_id": item.trace_id})
+    return EvaluatorInputs(input=inp, output=out, expected_output=None, metadata={"trace_id": item.trace_id})
+
 
 def too_long(*, output, **kwargs) -> Evaluation:
     text = output.get("answer", "") if isinstance(output, dict) else str(output)
     return Evaluation(name="too_long", value=len(text) > 600, data_type="BOOLEAN")
 
-filter_ = json.dumps([
-    {"type": "string",   "column": "type",      "operator": "=",  "value": "AGENT"},
-    {"type": "datetime", "column": "startTime", "operator": ">=", "value": "2026-11-18T00:00:00Z"},
-])
+
+filter_ = json.dumps(
+    [
+        {"type": "string", "column": "type", "operator": "=", "value": "AGENT"},
+        {"type": "datetime", "column": "startTime", "operator": ">=", "value": "2026-11-18T00:00:00Z"},
+    ]
+)
 
 result = langfuse.run_batched_evaluation(
     mapper=mapper,
     evaluators=[too_long],
-    filter=filter_,            # JSON *string* of a list of conditions
-    max_items=200,             # cap while testing
+    filter=filter_,  # JSON *string* of a list of conditions
+    max_items=200,  # cap while testing
     verbose=True,
 )
 langfuse.flush()
@@ -128,10 +141,11 @@ scans back years.
 
 ```python
 import re
-re.search(r"\$\d", s)                 # a dollar amount
-re.search(r"\bA\d{4}\b", s)           # an order id like A1001
-re.search(r"\d{4}-\d{2}-\d{2}", s)    # an ISO date
-re.search(r"\d+ ?days", s)            # "19 days"
+
+re.search(r"\$\d", s)  # a dollar amount
+re.search(r"\bA\d{4}\b", s)  # an order id like A1001
+re.search(r"\d{4}-\d{2}-\d{2}", s)  # an ISO date
+re.search(r"\d+ ?days", s)  # "19 days"
 ```
 
 ## Your task

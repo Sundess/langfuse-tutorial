@@ -13,16 +13,19 @@ def _no_prompts(no_prompts):
 @pytest.fixture
 def tools():
     import shopbot.tools
+
     return shopbot.tools
 
 
 @pytest.fixture
 def agent():
     import shopbot.agent
+
     return shopbot.agent
 
 
 # ---- tools (L03.1 - L03.2)
+
 
 def test_tool_types(tools, spans):
     tools.get_order_status("A1002")
@@ -47,6 +50,7 @@ def test_known_order_is_not_a_warning(tools, spans):
 
 # ---- agent loop (L03.3 - L03.9)
 
+
 def _run_refund(agent, fake_gemini, history=None):
     fake_gemini.push(
         tool_call_response(("check_refund_eligibility", {"order_id": "A1001"})),
@@ -57,16 +61,16 @@ def _run_refund(agent, fake_gemini, history=None):
 
 def test_agent_returns_answer_and_tools(agent, fake_gemini, spans):  # L03.7 L03.8
     result = _run_refund(agent, fake_gemini)
-    assert result == {"answer": "Yes, you'll get $129.99 back.",
-                      "tools_called": ["check_refund_eligibility"]}
+    assert result == {"answer": "Yes, you'll get $129.99 back.", "tools_called": ["check_refund_eligibility"]}
 
 
 def test_agent_span(agent, fake_gemini, spans):  # L03.3 L03.4
     _run_refund(agent, fake_gemini)
     root = spans.one("shopbot-agent")
     assert root.type == "agent", "L03.3: @observe(as_type='agent', name='shopbot-agent')"
-    assert isinstance(root.input, dict) and root.input.get("question") == "Can I return A1001?", \
+    assert isinstance(root.input, dict) and root.input.get("question") == "Can I return A1001?", (
         "L03.4: set a clean input with the question (and capture_input=False)"
+    )
 
 
 def test_agent_trace_tree(agent, fake_gemini, spans):  # L03.5 L03.8
@@ -74,9 +78,11 @@ def test_agent_trace_tree(agent, fake_gemini, spans):  # L03.5 L03.8
     root = spans.one("shopbot-agent")
     kids = sorted(spans.children(root), key=lambda s: s.raw.start_time)
     got = [(s.name, s.type) for s in kids]
-    assert got == [("llm-step-0", "generation"),
-                   ("check_refund_eligibility", "tool"),
-                   ("llm-step-1", "generation")], f"trace tree is {got}"
+    assert got == [
+        ("llm-step-0", "generation"),
+        ("check_refund_eligibility", "tool"),
+        ("llm-step-1", "generation"),
+    ], f"trace tree is {got}"
 
 
 def test_tool_results_sent_back_to_model(agent, fake_gemini, spans):  # L03.6 L03.8
@@ -101,6 +107,7 @@ def test_max_steps_warning(agent, fake_gemini, spans):  # L03.9
 
 
 # ---- sessions (L03.10)
+
 
 def test_conversation_is_one_session(fake_gemini, spans):
     course_module("03_agent_tracing.exercise").main()

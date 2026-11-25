@@ -16,12 +16,16 @@ from shopbot.config import langfuse
 from shopbot.judge import judge_answer
 
 CASES = [
-    {"question": "Can I return order A1001 and how much will I get?",
-     "reference": "Yes. A1001 (Wireless Earbuds Pro) was delivered 19 days ago, within the "
-                  "30-day window, so a full refund of $129.99 is possible."},
-    {"question": "Can I get a refund for order A1004?",
-     "reference": "No. A1004 was delivered on 2026-09-05, more than 30 days ago, so it is "
-                  "outside the 30-day return window."},
+    {
+        "question": "Can I return order A1001 and how much will I get?",
+        "reference": "Yes. A1001 (Wireless Earbuds Pro) was delivered 19 days ago, within the "
+        "30-day window, so a full refund of $129.99 is possible.",
+    },
+    {
+        "question": "Can I get a refund for order A1004?",
+        "reference": "No. A1004 was delivered on 2026-09-05, more than 30 days ago, so it is "
+        "outside the 30-day return window.",
+    },
 ]
 
 

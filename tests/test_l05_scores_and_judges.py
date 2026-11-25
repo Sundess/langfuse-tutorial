@@ -2,7 +2,6 @@
 
 import pytest
 
-from shopbot.content.prompt_texts import JUDGE_PROMPT, JUDGE_PROMPT_NAME
 from tests.conftest import course_module, shopbot_config, text_response, tool_call_response
 
 
@@ -14,6 +13,7 @@ def _no_prompts(no_prompts):
 @pytest.fixture
 def judge():
     import shopbot.judge
+
     return shopbot.judge
 
 
@@ -27,6 +27,7 @@ def recorded_scores(monkeypatch):
 
 
 # ---- judge (L05.1 - L05.4)
+
 
 def test_judge_parses_verdict(judge, fake_gemini, spans):
     fake_gemini.push(text_response('{"score": 4, "reasoning": "mostly right"}'))
@@ -47,8 +48,9 @@ def test_judge_uses_structured_output_and_prompt(judge, fake_gemini, spans):  # 
     call = fake_gemini.calls[-1]
     assert call["config"].response_json_schema, "L05.3: pass json_schema=JUDGE_SCHEMA"
     sent = str(call["contents"])
-    assert "Where is A1002?" in sent and "It shipped with DHL" in sent, \
+    assert "Where is A1002?" in sent and "It shipped with DHL" in sent, (
         "L05.3: compile the judge prompt with question/answer/reference"
+    )
 
 
 def test_judge_handles_bad_output(judge, fake_gemini, spans):  # L05.4
@@ -59,6 +61,7 @@ def test_judge_handles_bad_output(judge, fake_gemini, spans):  # L05.4
 
 
 # ---- scores (exercise.py, L05.5 - L05.9)
+
 
 @pytest.fixture
 def ex():

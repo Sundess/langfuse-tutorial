@@ -38,17 +38,24 @@ def main():
             if msg.lower() in {"quit", "exit"}:
                 break
             if msg in {"+", "-"} and last_trace_id:
-                langfuse.create_score(trace_id=last_trace_id, name="user_feedback",
-                                      value=1 if msg == "+" else 0, data_type="BOOLEAN")
+                langfuse.create_score(
+                    trace_id=last_trace_id,
+                    name="user_feedback",
+                    value=1 if msg == "+" else 0,
+                    data_type="BOOLEAN",
+                )
                 print("(feedback recorded)\n")
                 continue
 
-            with propagate_attributes(session_id=session_id, user_id="cli-user",
-                                      tags=["cli"], trace_name="shopbot-chat"):
-                with langfuse.start_as_current_observation(name="chat-turn") as span:
-                    result = run_agent(msg, history=history, prompt_label=args.label)
-                    span.update(input=msg, output=result["answer"])
-                    last_trace_id = langfuse.get_current_trace_id()
+            with (
+                propagate_attributes(
+                    session_id=session_id, user_id="cli-user", tags=["cli"], trace_name="shopbot-chat"
+                ),
+                langfuse.start_as_current_observation(name="chat-turn") as span,
+            ):
+                result = run_agent(msg, history=history, prompt_label=args.label)
+                span.update(input=msg, output=result["answer"])
+                last_trace_id = langfuse.get_current_trace_id()
             print(f"bot> {result['answer']}\n")
     finally:
         langfuse.flush()

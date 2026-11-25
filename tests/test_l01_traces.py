@@ -49,7 +49,9 @@ def test_cache_miss_event(ran):  # L01.4
 def test_trace_attributes(ran):  # L01.5
     for name in ["summarize-pipeline", "clean_text"]:
         s = ran.one(name)
-        assert s.user_id == "user-42", f"L01.5: {name} has no user_id. Enter propagate_attributes before the root span"
+        assert s.user_id == "user-42", (
+            f"L01.5: {name} has no user_id. Enter propagate_attributes before the root span"
+        )
         assert s.session_id == "lesson-01"
         assert "lesson-01" in s.tags
         assert s.trace_name == "lesson01-summarize"

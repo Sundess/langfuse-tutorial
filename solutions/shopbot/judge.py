@@ -9,8 +9,8 @@ import json
 
 from langfuse import observe
 
-from shopbot.content.prompt_texts import JUDGE_PROMPT, JUDGE_PROMPT_NAME
 from shopbot.config import MODEL, langfuse
+from shopbot.content.prompt_texts import JUDGE_PROMPT, JUDGE_PROMPT_NAME
 from shopbot.llm import generate
 
 JUDGE_SCHEMA = {

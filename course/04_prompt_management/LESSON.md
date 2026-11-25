@@ -1,5 +1,16 @@
 # Lesson 04: Prompt management
 
+> **Files for this lesson**
+>
+> | File | What you do |
+> |---|---|
+> | **`course/04_prompt_management/exercise.py`** | **edit:** TODOs `L04.2`–`L04.6` (`L04.3` is a bonus) |
+> | **`shopbot/agent.py`** | **edit:** TODO `L04.1`, plus the `prompt=` part of `L03.5` |
+> | `shopbot/content/prompt_texts.py` | read only: the prompt texts you'll upload to Langfuse |
+> | Langfuse UI | UI tasks `L04.U1`–`L04.U4` (in the exercise docstring) |
+> | `tests/test_l04_prompt_management.py` | run it, don't edit |
+> | `solutions/course/04_prompt_management/exercise.py`, `solutions/shopbot/agent.py` | the answers: look only if you're stuck |
+
 ## Why it matters
 
 Prompts are the most-changed "code" in an LLM app, and they're usually stuck in
@@ -118,7 +129,7 @@ langfuse.create_prompt(
     name="email-writer",
     type="text",
     prompt="Write a {{tone}} email to {{recipient}} about {{topic}}.",
-    labels=["staging"],              # labels this new version gets
+    labels=["staging"],  # labels this new version gets
     config={"model": "gemini-2.5-flash", "temperature": 0.7},
     commit_message="more formal default tone",
 )
@@ -130,10 +141,10 @@ is identical. That's why the exercise asks you to make seeding idempotent.
 ### Fetch
 
 ```python
-p = langfuse.get_prompt("email-writer", label="production")      # by label
-p = langfuse.get_prompt("email-writer", version=3)               # pin a version
-p = langfuse.get_prompt("email-writer", label="latest")          # newest
-p = langfuse.get_prompt("email-writer", cache_ttl_seconds=0)     # no cache
+p = langfuse.get_prompt("email-writer", label="production")  # by label
+p = langfuse.get_prompt("email-writer", version=3)  # pin a version
+p = langfuse.get_prompt("email-writer", label="latest")  # newest
+p = langfuse.get_prompt("email-writer", cache_ttl_seconds=0)  # no cache
 p = langfuse.get_prompt("email-writer", fallback="Write an email about {{topic}}.")
 ```
 
@@ -142,12 +153,12 @@ Fetching a prompt that doesn't exist raises, unless you gave a `fallback`.
 ### Use
 
 ```python
-p.version          # 3
-p.prompt           # raw template text
-p.variables        # ["tone", "recipient", "topic"]
-p.config           # {"model": ..., "temperature": ...}
-p.labels           # ["production", "latest"]
-p.is_fallback      # True if the fallback was used
+p.version  # 3
+p.prompt  # raw template text
+p.variables  # ["tone", "recipient", "topic"]
+p.config  # {"model": ..., "temperature": ...}
+p.labels  # ["production", "latest"]
+p.is_fallback  # True if the fallback was used
 text = p.compile(tone="friendly", recipient="Sam", topic="the launch")
 ```
 

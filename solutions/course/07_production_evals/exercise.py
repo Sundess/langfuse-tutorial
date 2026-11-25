@@ -22,7 +22,7 @@ os.environ.setdefault("SHOPBOT_IMPL", "solutions")  # use the solution app
 
 import json
 import re
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from langfuse import Evaluation, EvaluatorInputs
 
@@ -55,8 +55,12 @@ def ungrounded_specifics(*, output, **kwargs) -> Evaluation:
     answer = output.get("answer", "")
     has_specifics = bool(re.search(r"\$\d|\bA\d{4}\b|\d{4}-\d{2}-\d{2}|\d+ ?days", answer))
     flagged = has_specifics and not output.get("tools_called")
-    return Evaluation(name="ungrounded_specifics", value=flagged, data_type="BOOLEAN",
-                      comment="specifics stated without any tool call" if flagged else None)
+    return Evaluation(
+        name="ungrounded_specifics",
+        value=flagged,
+        data_type="BOOLEAN",
+        comment="specifics stated without any tool call" if flagged else None,
+    )
 
 
 def resolution(*, output, **kwargs) -> Evaluation:
@@ -70,11 +74,13 @@ def resolution(*, output, **kwargs) -> Evaluation:
 
 
 def main():
-    since = (datetime.now(timezone.utc) - timedelta(days=7)).strftime("%Y-%m-%dT%H:%M:%SZ")
-    filter_ = json.dumps([
-        {"type": "string", "column": "type", "operator": "=", "value": "AGENT"},
-        {"type": "datetime", "column": "startTime", "operator": ">=", "value": since},
-    ])
+    since = (datetime.now(UTC) - timedelta(days=7)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    filter_ = json.dumps(
+        [
+            {"type": "string", "column": "type", "operator": "=", "value": "AGENT"},
+            {"type": "datetime", "column": "startTime", "operator": ">=", "value": since},
+        ]
+    )
 
     result = langfuse.run_batched_evaluation(
         mapper=mapper,
@@ -86,8 +92,10 @@ def main():
     )
     langfuse.flush()
 
-    print(f"\nFetched {result.total_items_fetched}, evaluated {result.total_items_processed}, "
-          f"created {result.total_scores_created} scores in {result.duration_seconds:.1f}s")
+    print(
+        f"\nFetched {result.total_items_fetched}, evaluated {result.total_items_processed}, "
+        f"created {result.total_scores_created} scores in {result.duration_seconds:.1f}s"
+    )
     for stat in result.evaluator_stats:
         print(" ", stat)
 

@@ -29,12 +29,13 @@ def _content_to_message(content: types.Content | str) -> dict:
         if part.function_call:
             calls.append({"name": part.function_call.name, "args": part.function_call.args})
         if part.function_response:
-            results.append({"name": part.function_response.name,
-                            "response": part.function_response.response})
+            results.append({"name": part.function_response.name, "response": part.function_response.response})
     if results:
         return {"role": "tool", "content": results}
-    msg: dict[str, Any] = {"role": "assistant" if content.role == "model" else "user",
-                           "content": "\n".join(texts)}
+    msg: dict[str, Any] = {
+        "role": "assistant" if content.role == "model" else "user",
+        "content": "\n".join(texts),
+    }
     if calls:
         msg["tool_calls"] = calls
     return msg
@@ -85,7 +86,6 @@ def generate(
 
 
 if __name__ == "__main__":
-    r = generate("What is 2+2? Answer in one word.", name="llm-selftest",
-                 system="You are terse.")
+    r = generate("What is 2+2? Answer in one word.", name="llm-selftest", system="You are terse.")
     print(r.text)
     langfuse.flush()

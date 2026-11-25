@@ -1,5 +1,16 @@
 # Lesson 03: Agent tracing and sessions
 
+> **Files for this lesson**
+>
+> | File | What you do |
+> |---|---|
+> | **`shopbot/tools.py`** | **edit:** TODOs `L03.1`–`L03.2` |
+> | **`shopbot/agent.py`** | **edit:** TODOs `L03.3`–`L03.9` (leave `L04.1` for the next lesson) |
+> | **`course/03_agent_tracing/exercise.py`** | **edit:** TODOs `L03.10`–`L03.11` |
+> | `shopbot/content/store_data.py` | read only: the fake orders and policies the tools use |
+> | `tests/test_l03_agent_tracing.py` | run it, don't edit |
+> | `solutions/shopbot/tools.py`, `solutions/shopbot/agent.py`, `solutions/course/03_agent_tracing/exercise.py` | the answers: look only if you're stuck |
+
 ## Why it matters
 
 An agent isn't one LLM call. It's a **loop** where the model decides, step by step,
@@ -56,23 +67,30 @@ from google.genai import types
 decl = types.FunctionDeclaration(
     name="get_weather",
     description="Current weather for a city.",
-    parameters_json_schema={"type": "object",
-                            "properties": {"city": {"type": "string"}},
-                            "required": ["city"]},
+    parameters_json_schema={
+        "type": "object",
+        "properties": {"city": {"type": "string"}},
+        "required": ["city"],
+    },
 )
 tools = [types.Tool(function_declarations=[decl])]
 
 # 2. the model asks for calls
-response.function_calls           # e.g. [FunctionCall(name="get_weather", args={"city": "Pokhara"})]
+response.function_calls  # e.g. [FunctionCall(name="get_weather", args={"city": "Pokhara"})]
 
 # 3. keep the model's message in history (it carries the call; also "thought signatures"
 #    Gemini needs on the next turn, so append the original object, don't rebuild it)
 history.append(response.candidates[0].content)
 
 # 4. send results back: one Content with role "user" holding all function responses
-history.append(types.Content(role="user", parts=[
-    types.Part.from_function_response(name="get_weather", response={"result": {...}}),
-]))
+history.append(
+    types.Content(
+        role="user",
+        parts=[
+            types.Part.from_function_response(name="get_weather", response={"result": {...}}),
+        ],
+    )
+)
 ```
 
 ### Typing observations in an agent
@@ -143,7 +161,9 @@ def get_weather(city: str) -> dict:
         return {"error": f"no data for {city}"}
     return data
 
+
 TOOLS = {"get_weather": get_weather}
+
 
 @observe(as_type="agent", name="weather-agent", capture_input=False)
 def run(question, history):
@@ -156,9 +176,8 @@ def run(question, history):
             return response.text
         parts = []
         for call in response.function_calls:
-            result = TOOLS[call.name](**(call.args or {}))     # @observe'd → child span
-            parts.append(types.Part.from_function_response(
-                name=call.name, response={"result": result}))
+            result = TOOLS[call.name](**(call.args or {}))  # @observe'd → child span
+            parts.append(types.Part.from_function_response(name=call.name, response={"result": result}))
         history.append(types.Content(role="user", parts=parts))
     langfuse.update_current_span(level="WARNING", status_message="max steps")
 ```

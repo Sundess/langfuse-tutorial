@@ -47,14 +47,21 @@ def check_refund_eligibility(order_id: str) -> dict:
     if order.get("refunded"):
         return {"eligible": False, "reason": "Order was already cancelled and refunded."}
     if order["status"] != "delivered":
-        return {"eligible": False,
-                "reason": f"Order is '{order['status']}', only delivered orders can be returned."}
+        return {
+            "eligible": False,
+            "reason": f"Order is '{order['status']}', only delivered orders can be returned.",
+        }
     days = (date.fromisoformat(TODAY) - date.fromisoformat(order["delivered"])).days
     if days > RETURN_WINDOW_DAYS:
-        return {"eligible": False,
-                "reason": f"Delivered {days} days ago; the return window is {RETURN_WINDOW_DAYS} days."}
-    return {"eligible": True, "refund_amount": order["price"],
-            "reason": f"Delivered {days} days ago, within the {RETURN_WINDOW_DAYS}-day window."}
+        return {
+            "eligible": False,
+            "reason": f"Delivered {days} days ago; the return window is {RETURN_WINDOW_DAYS} days.",
+        }
+    return {
+        "eligible": True,
+        "refund_amount": order["price"],
+        "reason": f"Delivered {days} days ago, within the {RETURN_WINDOW_DAYS}-day window.",
+    }
 
 
 # GIVEN: name -> function map, and the declarations Gemini sees.
@@ -64,20 +71,34 @@ TOOL_FUNCTIONS = {
     "check_refund_eligibility": check_refund_eligibility,
 }
 
-_ORDER_ID = {"type": "object",
-             "properties": {"order_id": {"type": "string", "description": "Order id, e.g. A1001"}},
-             "required": ["order_id"]}
+_ORDER_ID = {
+    "type": "object",
+    "properties": {"order_id": {"type": "string", "description": "Order id, e.g. A1001"}},
+    "required": ["order_id"],
+}
 
-GEMINI_TOOLS = [types.Tool(function_declarations=[
-    types.FunctionDeclaration(name="get_order_status",
-                              description="Look up an order's item, price, status and dates.",
-                              parameters_json_schema=_ORDER_ID),
-    types.FunctionDeclaration(name="search_knowledge_base",
-                              description="Search store policies (returns, shipping, warranty, payment, cancellation).",
-                              parameters_json_schema={"type": "object",
-                                                      "properties": {"query": {"type": "string"}},
-                                                      "required": ["query"]}),
-    types.FunctionDeclaration(name="check_refund_eligibility",
-                              description="Check whether an order can be returned for a refund, and for how much.",
-                              parameters_json_schema=_ORDER_ID),
-])]
+GEMINI_TOOLS = [
+    types.Tool(
+        function_declarations=[
+            types.FunctionDeclaration(
+                name="get_order_status",
+                description="Look up an order's item, price, status and dates.",
+                parameters_json_schema=_ORDER_ID,
+            ),
+            types.FunctionDeclaration(
+                name="search_knowledge_base",
+                description="Search store policies (returns, shipping, warranty, payment, cancellation).",
+                parameters_json_schema={
+                    "type": "object",
+                    "properties": {"query": {"type": "string"}},
+                    "required": ["query"],
+                },
+            ),
+            types.FunctionDeclaration(
+                name="check_refund_eligibility",
+                description="Check whether an order can be returned for a refund, and for how much.",
+                parameters_json_schema=_ORDER_ID,
+            ),
+        ]
+    )
+]

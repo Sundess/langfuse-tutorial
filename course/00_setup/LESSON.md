@@ -1,5 +1,15 @@
 # Lesson 00: Setup and the big picture
 
+> **Files for this lesson**
+>
+> | File | What you do |
+> |---|---|
+> | `.env` (copy of `.env.example`) | **edit:** set `GEMINI_API_KEY` |
+> | `docker/.env` (copy of `docker/.env.example`) | copy only, no edits |
+> | **`shopbot/config.py`** | **edit:** TODOs `L00.1`–`L00.4` |
+> | `tests/test_l00_setup.py` | run it, don't edit |
+> | `solutions/shopbot/config.py` | the answer: look only if you're stuck |
+
 ## Why it matters
 
 A normal program is deterministic: the same input gives the same output, and a
@@ -114,15 +124,15 @@ Our `docker/.env` creates the org, project, keys and a login user on first start
 import os
 from dotenv import load_dotenv
 
-load_dotenv()                      # 1. put .env values into os.environ
+load_dotenv()  # 1. put .env values into os.environ
 
-from langfuse import get_client    # 2. reads LANGFUSE_* from os.environ
-from google import genai           #    reads GEMINI_API_KEY from os.environ
+from langfuse import get_client  # 2. reads LANGFUSE_* from os.environ
+from google import genai  #    reads GEMINI_API_KEY from os.environ
 
 langfuse = get_client()
 gemini = genai.Client()
 
-print(langfuse.auth_check())       # True if keys + URL are correct
+print(langfuse.auth_check())  # True if keys + URL are correct
 ```
 
 **Order matters:** if you create the clients *before* `load_dotenv()`, they see an
@@ -130,11 +140,23 @@ empty environment. Langfuse then warns about missing keys, and Gemini can't find
 
 ## Your task
 
-1. Start Langfuse (the steps are in the main [README](../../README.md#setup-once)) and log in.
-2. Get a Gemini key and put it in `.env`.
-3. Complete **`shopbot/config.py`**, TODOs `L00.1`–`L00.4`.
-4. Run `uv run python -m shopbot.config`. It should print `Langfuse auth: True`.
-5. Test: `uv run pytest tests/test_l00_setup.py`
+1. Do steps 1–3 of [Getting started](../../README.md#getting-started) in the main README:
+   create the env files, start Langfuse and log in, then run `uv sync`.
+2. **Edit `.env`:** set `GEMINI_API_KEY=` to your key. Leave the `LANGFUSE_*` lines as they are.
+3. **Edit `shopbot/config.py`.** It has four TODOs:
+
+   | TODO | What to write |
+   |---|---|
+   | `L00.1` | load the `.env` file, **before** the clients are created |
+   | `L00.2` | replace `langfuse = None` with the Langfuse client |
+   | `L00.3` | replace `gemini = None` with the Gemini client |
+   | `L00.4` | at the bottom, print the result of the Langfuse auth check |
+
+   Leave `MODEL = ...` as it is. Every other lesson imports `langfuse`, `gemini` and
+   `MODEL` from this file, so keep those three names.
+4. **Test** (offline, instant): `uv run pytest tests/test_l00_setup.py`. All 3 should pass.
+5. **Run** against the real server: `uv run python -m shopbot.config`. It should
+   print `Langfuse auth: True`.
 
 ## Check it in the UI
 

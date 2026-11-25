@@ -1,5 +1,14 @@
 # Lesson 02: Generations (recording LLM calls)
 
+> **Files for this lesson**
+>
+> | File | What you do |
+> |---|---|
+> | **`course/02_generations/exercise.py`** | **edit:** TODO `L02.1` (one generation by hand) |
+> | **`shopbot/llm.py`** | **edit:** TODOs `L02.2`–`L02.5` (the reusable `generate()`) |
+> | `tests/test_l02_generations.py` | run it, don't edit |
+> | `solutions/course/02_generations/exercise.py`, `solutions/shopbot/llm.py` | the answers: look only if you're stuck |
+
 ## Why it matters
 
 The LLM call is the most important, most expensive and least predictable step in
@@ -64,13 +73,13 @@ Gemini's SDK uses its own `Content`/`Part` objects, so we convert them; the help
 ```python
 response = gemini.models.generate_content(model=..., contents=..., config=...)
 
-response.text                                # final text (None if it only called tools)
-response.function_calls                      # list of tool calls requested (lesson 03)
-response.candidates[0].content               # the full model message (a Content)
-response.candidates[0].finish_reason         # STOP, MAX_TOKENS, SAFETY, ...
-response.usage_metadata.prompt_token_count       # input tokens
-response.usage_metadata.candidates_token_count   # output tokens (visible answer)
-response.usage_metadata.thoughts_token_count     # "thinking" tokens: billed as output!
+response.text  # final text (None if it only called tools)
+response.function_calls  # list of tool calls requested (lesson 03)
+response.candidates[0].content  # the full model message (a Content)
+response.candidates[0].finish_reason  # STOP, MAX_TOKENS, SAFETY, ...
+response.usage_metadata.prompt_token_count  # input tokens
+response.usage_metadata.candidates_token_count  # output tokens (visible answer)
+response.usage_metadata.thoughts_token_count  # "thinking" tokens: billed as output!
 response.usage_metadata.total_token_count
 ```
 
@@ -87,26 +96,30 @@ with langfuse.start_as_current_observation(
     name="translate",
     model="some-model",
     model_parameters={"temperature": 0.0},
-    input=[{"role": "system", "content": "Translate to French."},
-           {"role": "user", "content": "Good morning"}],
+    input=[
+        {"role": "system", "content": "Translate to French."},
+        {"role": "user", "content": "Good morning"},
+    ],
 ) as gen:
-    reply = call_my_llm(...)                       # the real API call
+    reply = call_my_llm(...)  # the real API call
     gen.update(
         output={"role": "assistant", "content": reply.text},
-        usage_details={"input": reply.in_tokens,
-                       "output": reply.out_tokens,
-                       "total": reply.in_tokens + reply.out_tokens},
+        usage_details={
+            "input": reply.in_tokens,
+            "output": reply.out_tokens,
+            "total": reply.in_tokens + reply.out_tokens,
+        },
     )
 ```
 
 ### Recording failures
 
 ```python
-    try:
-        reply = call_my_llm(...)
-    except Exception as exc:
-        gen.update(level="ERROR", status_message=str(exc))
-        raise                                       # don't swallow it
+try:
+    reply = call_my_llm(...)
+except Exception as exc:
+    gen.update(level="ERROR", status_message=str(exc))
+    raise  # don't swallow it
 ```
 
 ### Gemini request config (given in `llm.py`, read it once)
@@ -115,11 +128,11 @@ with langfuse.start_as_current_observation(
 from google.genai import types
 
 config = types.GenerateContentConfig(
-    system_instruction="You are terse.",       # system prompt goes here, not in contents
+    system_instruction="You are terse.",  # system prompt goes here, not in contents
     temperature=0.2,
-    tools=[...],                               # lesson 03
+    tools=[...],  # lesson 03
     automatic_function_calling=types.AutomaticFunctionCallingConfig(disable=True),
-    response_mime_type="application/json",     # lesson 05 (structured output)
+    response_mime_type="application/json",  # lesson 05 (structured output)
     response_json_schema={...},
 )
 ```

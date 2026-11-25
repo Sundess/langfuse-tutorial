@@ -35,7 +35,9 @@ def main():
         #           One trace per turn, grouped into one session.
         result = run_agent(message, history=history)
 
-        print(f"\nCustomer: {message}\nShopBot:  {result['answer']}\n          (tools: {result['tools_called']})")
+        print(f"\nCustomer: {message}")
+        print(f"ShopBot:  {result['answer']}")
+        print(f"          (tools: {result['tools_called']})")
 
     # TODO[L03.11]  Don't forget to flush.
     print(f"\nSession: {session_id}")

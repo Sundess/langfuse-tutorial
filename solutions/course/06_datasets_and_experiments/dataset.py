@@ -22,8 +22,8 @@ import os
 os.environ.setdefault("SHOPBOT_IMPL", "solutions")  # use the solution app
 
 
-from shopbot.content.dataset_items import DATASET_NAME, ITEMS
 from shopbot.config import langfuse
+from shopbot.content.dataset_items import DATASET_NAME, ITEMS
 
 
 def main():

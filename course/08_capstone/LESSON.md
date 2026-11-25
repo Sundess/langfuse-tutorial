@@ -1,5 +1,15 @@
 # Capstone: HelpDesk Copilot
 
+> **Files for this lesson**
+>
+> | File | What you do |
+> |---|---|
+> | **`capstone/`** | **create:** all your code goes here (e.g. `capstone/helpdesk/`), plus `capstone/REPORT.md` |
+> | `capstone/data/README.md` | read first: tool contracts, answer keys, facts per document |
+> | `capstone/data/handbook/*.md`, `capstone/data/employees.json` | read only: the data your app loads |
+> | `shopbot/` | reference only: reuse patterns (e.g. copy your `llm.py` as a start) |
+> | no tests, no solutions | you write the evals: that's the point |
+
 > Build a new LLM app **from an empty folder**, with no skeletons and no solutions.
 > Instrument and evaluate it using everything from lessons 00–07, plus a few new
 > features you'll pick up along the way.

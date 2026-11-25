@@ -1,5 +1,13 @@
 # Lesson 01: Traces and observations
 
+> **Files for this lesson**
+>
+> | File | What you do |
+> |---|---|
+> | **`course/01_traces/exercise.py`** | **edit:** TODOs `L01.1`–`L01.7` |
+> | `tests/test_l01_traces.py` | run it, don't edit |
+> | `solutions/course/01_traces/exercise.py` | the answer: look only if you're stuck |
+
 ## Why it matters
 
 When a user says "the bot gave me a weird answer", you need to replay exactly what
@@ -63,15 +71,18 @@ observation created when nothing is current becomes the **root** and starts a ne
 ```python
 from langfuse import observe
 
-@observe()                                   # type=span, name=function name
+
+@observe()  # type=span, name=function name
 def parse_csv(raw: str) -> list[str]:
     return raw.split(",")
+
 
 @observe(name="weather-lookup", as_type="tool")
 def get_weather(city: str) -> dict:
     return {"city": city, "temp_c": 21}
 
-@observe()                                   # parent of both calls below
+
+@observe()  # parent of both calls below
 def plan_trip(city: str):
     days = parse_csv("mon,tue")
     return get_weather(city), days
@@ -88,6 +99,7 @@ def plan_trip(city: str):
 
 ```python
 from langfuse import get_client
+
 langfuse = get_client()
 
 with langfuse.start_as_current_observation(as_type="span", name="resize-image") as span:
@@ -129,10 +141,10 @@ with propagate_attributes(
     user_id="u-123",
     session_id="chat-abc",
     tags=["beta", "mobile"],
-    metadata={"plan": "pro"},       # string values, keep them short
+    metadata={"plan": "pro"},  # string values, keep them short
     trace_name="trip-planner",
 ):
-    plan_trip("Kathmandu")          # root + all children get these attributes
+    plan_trip("Kathmandu")  # root + all children get these attributes
 ```
 
 **Key rule:** the attributes go on the observation that's current when you enter
@@ -149,7 +161,7 @@ and per-user cost charts miss part of the trace.
 ```python
 with langfuse.start_as_current_observation(name="job") as span:
     do_work()
-    trace_id = langfuse.get_current_trace_id()   # only works while something is current
+    trace_id = langfuse.get_current_trace_id()  # only works while something is current
 
 print(langfuse.get_trace_url(trace_id=trace_id))
 ```
@@ -159,8 +171,8 @@ You'll need trace ids later to attach scores, such as user feedback, to a trace.
 ### 7. Flushing
 
 ```python
-langfuse.flush()      # send everything buffered now (blocks until done)
-langfuse.shutdown()   # flush + stop background threads (end of program)
+langfuse.flush()  # send everything buffered now (blocks until done)
+langfuse.shutdown()  # flush + stop background threads (end of program)
 ```
 
 ### Bonus: useful env vars

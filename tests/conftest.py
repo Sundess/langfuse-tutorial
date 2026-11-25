@@ -9,6 +9,7 @@ Run everything:      uv run pytest
 Check the solutions: SHOPBOT_IMPL=solutions uv run pytest
 """
 
+import contextlib
 import importlib
 import json
 import os
@@ -30,8 +31,9 @@ from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanE
 _EXPORTER = InMemorySpanExporter()
 # The first client created registers the OTel tracer provider; every later client
 # (including the one in shopbot.config) exports through it, into our exporter.
-_CLIENT = Langfuse(public_key="pk-lf-test", secret_key="sk-lf-test",
-                   base_url="http://127.0.0.1:9", span_exporter=_EXPORTER)
+_CLIENT = Langfuse(
+    public_key="pk-lf-test", secret_key="sk-lf-test", base_url="http://127.0.0.1:9", span_exporter=_EXPORTER
+)
 
 USING_SOLUTIONS = os.getenv("SHOPBOT_IMPL", "").strip() == "solutions"
 
@@ -51,6 +53,7 @@ def shopbot_config():
 
 
 # ---------------------------------------------------------------- spans
+
 
 class Span:
     """A captured observation, simplified for assertions."""
@@ -76,8 +79,11 @@ class Span:
         self.output = _maybe_json(a.get("langfuse.observation.output"))
         self.usage = _maybe_json(a.get("langfuse.observation.usage_details")) or {}
         self.model_parameters = _maybe_json(a.get("langfuse.observation.model.parameters")) or {}
-        self.metadata = {k.rsplit(".", 1)[-1]: _maybe_json(v) for k, v in a.items()
-                         if k.startswith("langfuse.observation.metadata.")}
+        self.metadata = {
+            k.rsplit(".", 1)[-1]: _maybe_json(v)
+            for k, v in a.items()
+            if k.startswith("langfuse.observation.metadata.")
+        }
 
     def __repr__(self):
         return f"<Span {self.type}:{self.name} level={self.level}>"
@@ -95,10 +101,8 @@ def _maybe_json(value):
 class SpanRecorder:
     def all(self) -> list[Span]:
         _CLIENT.flush()
-        try:
+        with contextlib.suppress(Exception):
             importlib.import_module("shopbot.config").langfuse.flush()
-        except Exception:
-            pass
         return [Span(s) for s in _EXPORTER.get_finished_spans()]
 
     def named(self, name: str) -> list[Span]:
@@ -125,8 +129,9 @@ def _offline_langfuse(monkeypatch):
     except Exception:
         lf = None
     for client in filter(None, {id(c): c for c in [lf, _CLIENT]}.values()):
-        monkeypatch.setattr(client, "get_trace_url",
-                            lambda *, trace_id=None: f"http://langfuse.test/trace/{trace_id}")
+        monkeypatch.setattr(
+            client, "get_trace_url", lambda *, trace_id=None: f"http://langfuse.test/trace/{trace_id}"
+        )
 
 
 @pytest.fixture
@@ -138,24 +143,30 @@ def spans():
 
 # ---------------------------------------------------------------- fake Gemini
 
+
 def text_response(text: str, in_tokens=11, out_tokens=7, thoughts=3):
     return types.GenerateContentResponse(
-        candidates=[types.Candidate(
-            content=types.Content(role="model", parts=[types.Part(text=text)]),
-            finish_reason="STOP")],
+        candidates=[
+            types.Candidate(
+                content=types.Content(role="model", parts=[types.Part(text=text)]), finish_reason="STOP"
+            )
+        ],
         usage_metadata=types.GenerateContentResponseUsageMetadata(
-            prompt_token_count=in_tokens, candidates_token_count=out_tokens,
-            thoughts_token_count=thoughts, total_token_count=in_tokens + out_tokens + thoughts),
+            prompt_token_count=in_tokens,
+            candidates_token_count=out_tokens,
+            thoughts_token_count=thoughts,
+            total_token_count=in_tokens + out_tokens + thoughts,
+        ),
     )
 
 
 def tool_call_response(*calls: tuple[str, dict]):
     parts = [types.Part(function_call=types.FunctionCall(name=n, args=a)) for n, a in calls]
     return types.GenerateContentResponse(
-        candidates=[types.Candidate(content=types.Content(role="model", parts=parts),
-                                    finish_reason="STOP")],
+        candidates=[types.Candidate(content=types.Content(role="model", parts=parts), finish_reason="STOP")],
         usage_metadata=types.GenerateContentResponseUsageMetadata(
-            prompt_token_count=20, candidates_token_count=5, total_token_count=25),
+            prompt_token_count=20, candidates_token_count=5, total_token_count=25
+        ),
     )
 
 
@@ -195,6 +206,7 @@ def no_prompts(monkeypatch):
         if kwargs.get("fallback") is None:
             raise RuntimeError(f"prompt {name} not found")
         from langfuse.model import TextPromptClient
+
         return TextPromptClient(_text_prompt(name, kwargs["fallback"], 0), is_fallback=True)
 
     monkeypatch.setattr(cfg.langfuse, "get_prompt", missing)
@@ -202,5 +214,13 @@ def no_prompts(monkeypatch):
 
 def _text_prompt(name, text, version, config=None, labels=None):
     from langfuse.api import Prompt_Text
-    return Prompt_Text(name=name, version=version, prompt=text, config=config or {},
-                       labels=labels or [], tags=[], type="text")
+
+    return Prompt_Text(
+        name=name,
+        version=version,
+        prompt=text,
+        config=config or {},
+        labels=labels or [],
+        tags=[],
+        type="text",
+    )

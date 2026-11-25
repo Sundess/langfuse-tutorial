@@ -11,7 +11,7 @@ Solution: solutions/course/07_production_evals/exercise.py
 
 import json
 import re
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta, timezone
 
 from langfuse import Evaluation, EvaluatorInputs
 
@@ -42,11 +42,13 @@ def resolution(*, output, **kwargs) -> Evaluation:
 
 
 def main():
-    since = (datetime.now(timezone.utc) - timedelta(days=7)).strftime("%Y-%m-%dT%H:%M:%SZ")
-    filter_ = json.dumps([
-        {"type": "string", "column": "type", "operator": "=", "value": "AGENT"},
-        {"type": "datetime", "column": "startTime", "operator": ">=", "value": since},
-    ])
+    since = (datetime.now(UTC) - timedelta(days=7)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    filter_ = json.dumps(
+        [
+            {"type": "string", "column": "type", "operator": "=", "value": "AGENT"},
+            {"type": "datetime", "column": "startTime", "operator": ">=", "value": since},
+        ]
+    )
     # TODO[L07.4]  Call langfuse.run_batched_evaluation(mapper=..., evaluators=[...],
     #           filter=filter_, max_items=200, verbose=True). Flush, then print
     #           how many items were fetched and how many scores were created.

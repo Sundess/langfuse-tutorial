@@ -4,7 +4,7 @@ import pytest
 from langfuse.model import TextPromptClient
 
 from shopbot.content.prompt_texts import SYSTEM_PROMPT_NAME, SYSTEM_PROMPT_V1, SYSTEM_PROMPT_V2
-from tests.conftest import _text_prompt, course_module, shopbot_config, text_response
+from tests.conftest import _text_prompt, course_module, shopbot_config
 
 CONFIG = {"model": "gemini-test-model", "temperature": 0.7}
 
@@ -29,6 +29,7 @@ def prompt_calls(monkeypatch):
 @pytest.fixture
 def agent():
     import shopbot.agent
+
     return shopbot.agent
 
 
@@ -55,8 +56,9 @@ def test_prompt_config_used(agent, fake_gemini, spans, prompt_calls):  # L03.5
 def test_generations_linked_to_prompt_version(agent, fake_gemini, spans, prompt_calls):  # L03.5
     agent.run_agent("hi", prompt_label="staging")
     gen = spans.one("llm-step-0")
-    assert gen.prompt_name == SYSTEM_PROMPT_NAME and gen.prompt_version == 2, \
+    assert gen.prompt_name == SYSTEM_PROMPT_NAME and gen.prompt_version == 2, (
         "pass prompt=prompt to generate() so the generation is linked"
+    )
 
 
 def test_fallback_prompt_not_linked(agent, fake_gemini, spans, no_prompts):
@@ -66,14 +68,23 @@ def test_fallback_prompt_not_linked(agent, fake_gemini, spans, no_prompts):
 
 # ---- seeding (exercise.py)
 
+
 class FakePromptStore:
     def __init__(self):
         self.versions: dict[str, list] = {}
         self.created: list[dict] = []
 
     def create_prompt(self, *, name, prompt, labels=(), type="text", config=None, commit_message=None, **kw):
-        self.created.append({"name": name, "prompt": prompt, "labels": list(labels), "type": type,
-                             "config": config, "commit_message": commit_message})
+        self.created.append(
+            {
+                "name": name,
+                "prompt": prompt,
+                "labels": list(labels),
+                "type": type,
+                "config": config,
+                "commit_message": commit_message,
+            }
+        )
         versions = self.versions.setdefault(name, [])
         p = TextPromptClient(_text_prompt(name, prompt, len(versions) + 1, config, list(labels)))
         versions.append(p)

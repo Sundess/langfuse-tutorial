@@ -15,13 +15,13 @@ Solution: solutions/shopbot/agent.py
 from google.genai import types
 
 from shopbot.config import MODEL, langfuse
-from shopbot.llm import generate
-from shopbot.tools import GEMINI_TOOLS, TOOL_FUNCTIONS
 from shopbot.content.prompt_texts import (
     SYSTEM_PROMPT_CONFIG,
     SYSTEM_PROMPT_NAME,
     SYSTEM_PROMPT_V1,
 )
+from shopbot.llm import generate
+from shopbot.tools import GEMINI_TOOLS, TOOL_FUNCTIONS
 
 STORE_NAME = "Acme Gadgets"
 MAX_STEPS = 5
@@ -30,6 +30,7 @@ MAX_STEPS = 5
 class _LocalPrompt:
     """Temporary stand-in for a Langfuse prompt object (same attributes), so the agent
     works before lesson 04. Delete it when you do TODO[L04.1]."""
+
     is_fallback = True
     config = SYSTEM_PROMPT_CONFIG
 
@@ -49,8 +50,9 @@ def load_system_prompt(label: str = "production"):
 # TODO[L03.3]  Make run_agent an `agent` observation named "shopbot-agent".
 #            Set capture_input=False: `history` holds Gemini objects that would make
 #            the logged input noisy. Log a clean input yourself in 2b.2.
-def run_agent(question: str, history: list[types.Content] | None = None,
-              prompt_label: str = "production") -> dict:
+def run_agent(
+    question: str, history: list[types.Content] | None = None, prompt_label: str = "production"
+) -> dict:
     """Answer one customer message. `history` is extended in place (multi-turn chat).
     Returns {"answer": str, "tools_called": [tool names]}."""
     history = history if history is not None else []
