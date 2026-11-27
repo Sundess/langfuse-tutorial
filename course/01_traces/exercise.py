@@ -14,8 +14,12 @@ import time
 from shopbot.config import MODEL, gemini, langfuse
 
 
-# TODO[L01.1]  Plain Gemini call, no Langfuse yet. Make sure the LLM works first.
-#              Hint: gemini.models.generate_content(model=..., contents=...).text
+# TODO[L01.1]  Make a plain Gemini call using MODEL. Both MODEL and your Gemini key are
+#              already set up in .env and loaded by shopbot/config.py. No Langfuse yet:
+#              this just checks the LLM works.
+#
+#              Hint: gemini.models.generate_content(model=..., contents=...) returns a
+#                    response object. Return only its `.text`.
 def plain_call(question: str) -> str:
     raise NotImplementedError
 

@@ -97,6 +97,16 @@ def plan_trip(city: str):
 
 ### 2. Context manager: wrap any block of code
 
+This gives granular control for the observation.
+
+Context manager vs @observe
+They do the same job, wrapping a piece of code into an observation, at different sizes:
+
+* @observe wraps a whole function. Its arguments become the input and its return value becomes the output.
+* with ...start_as_current_observation wraps any block of lines, and gives you the span object to fill in yourself.
+
+
+
 ```python
 from langfuse import get_client
 
@@ -128,35 +138,55 @@ exception, the SDK marks that observation as an ERROR automatically.
 
 ### 4. Events: something happened, no duration
 
+An event is an observation for something that happened at one moment. It has no duration.
+
+Spans and generations have a start and an end, because they measure work that takes time. An event just marks a point on the timeline: "this happened, here".
+
+
 ```python
 langfuse.create_event(name="cache-miss", metadata={"key": "user:42"})
 ```
 
 ### 5. Trace attributes with `propagate_attributes`
 
+Say three customers use your bot today. Langfuse records a trace for every request, but each trace only knows what ran, not who it ran for.
+
+You add a label when the request starts: "this one is for u-123":
+
+"Propagate" means spread down: you set the label once, and every step created inside the with block gets it automatically. You don't write user_id= on each function.
+
+That's also why its position matters. Only steps that start inside the block get the label:
+
 ```python
 from langfuse import propagate_attributes
 
 with propagate_attributes(
-    user_id="u-123",
-    session_id="chat-abc",
-    tags=["beta", "mobile"],
-    metadata={"plan": "pro"},  # string values, keep them short
-    trace_name="trip-planner",
+    user_id="u-123",  # who asked
+    session_id="chat-abc",  # which conversation
+    tags=["beta", "mobile"],  # keywords to filter by
+    metadata={"plan": "pro"},  # extra context (short strings)
+    trace_name="trip-planner",  # name in the trace list
 ):
-    plan_trip("Kathmandu")  # root + all children get these attributes
+    plan_trip("Kathmandu")  # this step and everything it calls get the labels
 ```
 
-**Key rule:** the attributes go on the observation that's current when you enter
-the block, and on every observation created *inside* it. Observations created
-before you enter don't get them. So enter it **before** (or right at the start
-of) the root observation. If you add it late, filters like "all traces of user u-123"
-and per-user cost charts miss part of the trace.
+**Key rule:** open the block *before* the request starts, or earlier steps miss the labels.
 
 > Coming from older tutorials? In SDK v2/v3 this was `langfuse.trace(user_id=...)`
 > or `update_current_trace(...)`. Neither exists in v5.
 
 ### 6. Getting the trace id and URL
+
+Every trace has a unique ID: a long string like 4bf92f3577b34da6a3ce929d0e0e4736. Langfuse also has a URL that opens that trace directly in the UI. 
+
+Why you'd want them
+
+When your script runs, you then have to go and hunt for the trace in the Langfuse UI. With the ID and URL you can:
+
+1. Jump straight to it. Print the URL and click it, with no searching or filtering. This is what you'll do in lesson 01.
+2. Attach things to it later. A user clicks 👎 a minute after getting an answer, and you send that feedback to Langfuse with the trace ID so it lands on the right trace. (Lesson 05.)
+3. Connect it to your other logs. If your app logs an error, include the trace ID, and you can go from the error log straight to what the LLM did.
+
 
 ```python
 with langfuse.start_as_current_observation(name="job") as span:
@@ -169,6 +199,12 @@ print(langfuse.get_trace_url(trace_id=trace_id))
 You'll need trace ids later to attach scores, such as user feedback, to a trace.
 
 ### 7. Flushing
+
+Langfuse sends traces in the background. Your code creates spans and carries on straight away, while a background thread collects them and sends them in batches (roughly every 5 seconds). langfuse.flush() means "send everything you're holding, right now, and wait until it's done."
+
+**Use it at the end of:** short scripts (like this lesson's exercise), tests, notebooks
+and serverless functions.
+**Not needed in:** long-running servers, where the background thread keeps sending.
 
 ```python
 langfuse.flush()  # send everything buffered now (blocks until done)
@@ -197,7 +233,7 @@ Test: `uv run pytest tests/test_l01_traces.py`
 Tracing → Traces → open `lesson01-summarize`:
 
 - The tree is `summarize-pipeline` → `clean_text`, `fetch_context` (retriever icon),
-  `build-prompt`, `cache-miss` (event), and your LLM step.
+  `build-prompt`, `cache-miss` (event) (There is LLM Step not recorded now - will be done in lesson-02).
 - Click each node to see its input and output. `clean_text` shows the messy and the clean text.
 - In the timeline view, `clean_text` takes about 100 ms (the `sleep`).
 - The trace header shows the user `user-42`, the session `lesson-01` and the tag `lesson-01`.
