@@ -78,11 +78,24 @@ def run_agent(
         # TODO[L03.7]  If response.function_calls is empty, return
         #            {"answer": response.text, "tools_called": tools_called}.
 
-        # TODO[L03.8]  For each function call: record its name in tools_called, run it via
-        #            TOOL_FUNCTIONS[call.name](**call.args), and wrap the result with
-        #            types.Part.from_function_response(name=..., response={"result": ...}).
-        #            Then append ONE Content(role="user", parts=[...all results...]) to history.
-        #            Your tools are @observe'd, so where do they appear in the trace tree?
+        # TODO[L03.8]  The model asked us to run one or more tools. Gemini can't run them
+        #            itself, so we run them and send the results back.
+        #
+        #            For each call in response.function_calls:
+        #              1. Add call.name to tools_called.
+        #              2. Run the tool:  result = TOOL_FUNCTIONS[call.name](**call.args)
+        #                 (TOOL_FUNCTIONS maps a tool name to its Python function;
+        #                  **call.args turns {"order_id": "A1002"} into order_id="A1002")
+        #              3. Wrap the result so Gemini can read it:
+        #                 types.Part.from_function_response(name=call.name,
+        #                                                   response={"result": result})
+        #
+        #            After the loop, append ONE message holding all the wrapped results:
+        #              history.append(types.Content(role="user", parts=[...all results...]))
+        #            The next step of the loop then sends these results back to the model.
+        #
+        #            Question: the tools are @observe'd and called inside run_agent.
+        #            Where do they appear in the trace tree?
         raise NotImplementedError
 
     # TODO[L03.9]  If we get here the loop ran out of steps: flag a WARNING on this observation.
