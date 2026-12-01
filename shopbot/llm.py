@@ -67,21 +67,47 @@ def generate(
         response_json_schema=json_schema,
     )
 
-    # TODO[L02.2]  Build `messages` for the generation's input: the system prompt as a
-    #            {"role": "system", ...} message (if any), then every item of `contents`
-    #            converted with _content_to_message.
+    # ------------------------------------------------------------------------------------
+    # Lesson 02, Part 2: the same idea as ask_gemini() in course/02_generations/exercise.py,
+    # made reusable. The agent (lesson 03) and the judge (lesson 05) call generate() for
+    # EVERY LLM call, so it handles a system prompt, chat history, settings and errors.
+    # Everything above is GIVEN. You write the four steps below, in order.
+    # ------------------------------------------------------------------------------------
 
-    # TODO[L02.3]  Open a generation (with block) with name, model, input=messages,
-    #            model_parameters={"temperature": ...} and prompt=prompt.
+    # TODO[L02.2]  Build `messages`: what the generation shows as its INPUT in Langfuse.
+    #   - start with an empty list
+    #   - if there is a `system` prompt, add {"role": "system", "content": system} FIRST
+    #   - then add every item of `contents`, converted with _content_to_message(...)
+    #     (it turns plain strings and Gemini objects into {"role", "content"} dicts)
+    #   Read: LESSON.md -> "Chat-shaped input renders nicely"
 
-    # TODO[L02.4]  Inside it, call gemini.models.generate_content(model=, contents=, config=).
-    #            If it raises, update the generation with level="ERROR" and a
-    #            status_message, then re-raise. (Errors then show up red in the UI.)
+    # TODO[L02.3]  Open the generation with a `with` block, like in ask_gemini:
+    #   langfuse.start_as_current_observation(...) as generation, passing:
+    #     as_type="generation", name=name, model=model, input=messages,
+    #     model_parameters={"temperature": temperature}   (true: config sends it to Gemini)
+    #     prompt=prompt                                    (stays None until lesson 04)
+    #   Steps L02.4 and L02.5 go INSIDE this block.
 
-    # TODO[L02.5]  Update the generation with:
-    #              output        -> _content_to_message(response.candidates[0].content)
-    #              usage_details -> input / output / total token counts
-    #            and return the response.
+    # TODO[L02.4]  Call Gemini, and record a failure before letting it continue:
+    #   try:    response = gemini.models.generate_content(model=..., contents=..., config=...)
+    #   except Exception as exc:
+    #           generation.update(level="ERROR", status_message=str(exc))
+    #           raise          # re-raise, so the caller still sees the error
+    #   A failed call then shows up red in Langfuse, with its error message.
+    #   Read: LESSON.md -> "Recording failures"
+
+    # TODO[L02.5]  Record the result, then return it:
+    #   generation.update(
+    #     output=_content_to_message(response.candidates[0].content),
+    #            (not response.text: an answer can be tool calls instead of text)
+    #     usage_details={"input": ..., "output": ..., "total": ...},
+    #            from response.usage_metadata, same as ask_gemini (with `or 0`),
+    #            plus "total" = total_token_count
+    #   )
+    #   Return the FULL response, not .text: the agent in lesson 03 needs its tool calls.
+    #
+    #   Check: uv run pytest tests/test_l02_generations.py      (6 tests)
+    #   Then delete the `raise NotImplementedError` line below.
     raise NotImplementedError
 
 
