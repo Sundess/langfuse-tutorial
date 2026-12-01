@@ -16,15 +16,30 @@ from shopbot.config import MODEL, gemini, langfuse
 from shopbot.llm import generate
 
 
-# TODO[L02.1]  Record the Gemini call as a GENERATION.
-#   - open `langfuse.start_as_current_observation(as_type="generation", ...)` as a
-#     `with` block, passing name="ask-gemini", model and input (a list of
-#     {"role", "content"} dicts)
-#   - call Gemini inside it
-#   - call `.update(...)` on the generation with `output` and `usage_details`
-#     ({"input": ..., "output": ...}). Token counts are in `response.usage_metadata`
-#     (prompt_token_count, candidates_token_count, thoughts_token_count).
-#     Thinking tokens are billed as output.
+# TODO[L02.1]  Make this Gemini call an OBSERVATION of type "generation".
+#
+#   A generation is the observation type for LLM calls. Besides input and output, it
+#   records the model and the tokens used, and Langfuse turns those into cost.
+#   Read first: LESSON.md -> "What a generation records" and
+#               "A generation with a `with` block".
+#
+#   Inside this function:
+#     1. Open a `with` block:  langfuse.start_as_current_observation(...) as generation
+#        passing:  as_type="generation"
+#                  name="ask-gemini"
+#                  model=MODEL
+#                  input=[{"role": "user", "content": question}]
+#     2. Inside the block, call Gemini and keep the FULL response (not just .text):
+#        you need its token counts in step 3.
+#     3. Record the result:  generation.update(output=..., usage_details=...)
+#          output        = the answer text (response.text)
+#          usage_details = {"input": ..., "output": ...}, read from response.usage_metadata:
+#            "input"  = prompt_token_count
+#            "output" = candidates_token_count + thoughts_token_count
+#                       (thinking tokens are billed as output; a count can be None, so use `or 0`)
+#     4. Return the answer text.
+#
+#   Check: uv run pytest tests/test_l02_generations.py::test_ask_gemini_is_a_generation
 def ask_gemini(question: str) -> str:
     raise NotImplementedError
 
