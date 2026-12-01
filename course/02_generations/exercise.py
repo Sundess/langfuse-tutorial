@@ -50,7 +50,8 @@ def main():
         langfuse.start_as_current_observation(name="lesson02-generations") as root,
     ):
         print("ask_gemini:", ask_gemini("Name one benefit of USB-C in under 10 words."))
-        # Part 2: your shopbot/llm.py generate()
+        # Part 2: now go to shopbot/llm.py and do TODOs L02.2 - L02.5 (the reusable generate()).
+        #         Until you do, the next line fails with NotImplementedError.
         r = generate("What is 2+2? Answer in one word.", name="llm-selftest", system="You are terse.")
         print("generate():", r.text)
         root.update(output="done")
