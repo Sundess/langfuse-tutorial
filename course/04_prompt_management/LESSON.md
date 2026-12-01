@@ -78,7 +78,7 @@ You are the support agent for {{store_name}}. Today is {{date}}.
 Each version can carry arbitrary JSON **config**, typically model settings:
 
 ```json
-{"model": "gemini-2.5-flash", "temperature": 0.2}
+{"model": "gemini-3.5-flash-lite", "temperature": 0.2}
 ```
 
 Your code reads `prompt.config`, so a new prompt version can also switch the model
@@ -130,7 +130,7 @@ langfuse.create_prompt(
     type="text",
     prompt="Write a {{tone}} email to {{recipient}} about {{topic}}.",
     labels=["staging"],  # labels this new version gets
-    config={"model": "gemini-2.5-flash", "temperature": 0.7},
+    config={"model": "gemini-3.5-flash-lite", "temperature": 0.7},
     commit_message="more formal default tone",
 )
 ```

@@ -23,7 +23,7 @@ records all of this.
 
 | Field | Example | Why |
 |---|---|---|
-| `model` | `gemini-2.5-flash` | filter and compare by model; used to look up the price |
+| `model` | `gemini-3.5-flash-lite` | filter and compare by model; used to look up the price |
 | `model_parameters` | `{"temperature": 0.2}` | reproduce the call |
 | `input` | list of chat messages | see exactly what the model saw |
 | `output` | the reply message | see exactly what it said |
@@ -37,7 +37,7 @@ records all of this.
 
 Langfuse has a table of **model definitions** (Settings → Models). Each one has a
 regex that matches model names and a price per usage type (`input`, `output`, ...).
-When a generation arrives with `model="gemini-2.5-flash"` and `usage_details`,
+When a generation arrives with `model="gemini-3.5-flash-lite"` and `usage_details`,
 Langfuse finds the matching definition and multiplies:
 
 ```

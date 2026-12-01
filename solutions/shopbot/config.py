@@ -17,4 +17,4 @@ langfuse = get_client()
 # genai.Client() reads GEMINI_API_KEY (or GOOGLE_API_KEY) from the environment.
 gemini = genai.Client()
 
-MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")

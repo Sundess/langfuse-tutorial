@@ -36,7 +36,7 @@ That's the only line you have to change. The rest can stay as they are:
 | Variable | Default | Change it? |
 |---|---|---|
 | `GEMINI_API_KEY` | `your-gemini-api-key` | **Yes.** Paste your key from https://aistudio.google.com/apikey |
-| `GEMINI_MODEL` | `gemini-2.5-flash` | Only if your key can't use this model |
+| `GEMINI_MODEL` | `gemini-3.5-flash-lite` | Only if your key can't use this model |
 | `LANGFUSE_PUBLIC_KEY` | `pk-lf-local-learning` | No. It matches the key `docker/.env` creates when Langfuse first starts |
 | `LANGFUSE_SECRET_KEY` | `sk-lf-local-learning` | No, same reason |
 | `LANGFUSE_BASE_URL` | `http://localhost:3000` | No, as long as you run Langfuse locally with Docker |
