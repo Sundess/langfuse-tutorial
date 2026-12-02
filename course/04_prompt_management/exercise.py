@@ -35,9 +35,16 @@ def ensure_prompt(name: str, text: str, labels: list[str], config: dict, message
     """Create a text prompt version. Return its version number."""
     # TODO[L04.2]  Create the prompt with langfuse.create_prompt(...): name, prompt text,
     #           type="text", labels, config, commit_message.
-    # TODO[L04.3] (bonus) Re-running this file creates duplicate versions. Make it skip
-    #           creation when a version with the same text already exists.
-    #           Hint: get_prompt(name, version=n, cache_ttl_seconds=0) for n = latest..1
+    # TODO[L04.3] (bonus) Re-running this file creates duplicate versions: create_prompt
+    #           ALWAYS adds a new version, even for identical text. Skip it if the text is saved.
+    #           Langfuse can't search by text, so check the versions one by one:
+    #             1. latest = get_prompt(name, label="latest", cache_ttl_seconds=0).version
+    #                (raises if the prompt doesn't exist yet → just create it)
+    #             2. for n in range(latest, 0, -1):   # latest, ..., 2, 1
+    #                  if get_prompt(name, version=n, cache_ttl_seconds=0).prompt == text:
+    #                      return n                   # already saved, don't create
+    #             3. no match → create_prompt as usual
+    #           (cache_ttl_seconds=0: ask Langfuse fresh, not a cached copy)
     raise NotImplementedError
 
 
