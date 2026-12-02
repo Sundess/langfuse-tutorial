@@ -124,6 +124,10 @@ didn't produce them.
 
 ### Create a version
 
+**Where it runs:** a seed script, a notebook while you experiment, or a throwaway
+script you run once. People also create versions by hand in the Langfuse UI. Your app
+never creates prompts.
+
 ```python
 langfuse.create_prompt(
     name="email-writer",
@@ -140,6 +144,9 @@ is identical. That's why the exercise asks you to make seeding idempotent.
 
 ### Fetch
 
+**Where it runs:** your app (the backend), on every request that needs the prompt.
+`get_prompt` is cached (60 s by default), so this doesn't call Langfuse every time.
+
 ```python
 p = langfuse.get_prompt("email-writer", label="production")  # by label
 p = langfuse.get_prompt("email-writer", version=3)  # pin a version
@@ -149,6 +156,9 @@ p = langfuse.get_prompt("email-writer", fallback="Write an email about {{topic}}
 ```
 
 Fetching a prompt that doesn't exist raises, unless you gave a `fallback`.
+
+Create and fetch are split on purpose: whoever edits a prompt (in a script or the UI)
+changes what the app uses without a redeploy, just by moving the `production` label.
 
 ### Use
 
