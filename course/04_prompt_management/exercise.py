@@ -56,10 +56,14 @@ def main():
     #   - JUDGE_PROMPT_NAME with JUDGE_PROMPT, label "production" (used in lesson 05)
 
     print("\n2) Fetching")
-    # TODO[L04.4]  Fetch the system prompt three ways: label="production", label="staging",
-    #           version=1. Print each one's .version, the staging prompt's .variables
-    #           and .config, and staging compiled with store_name="Acme Gadgets".
-    #           Why pass cache_ttl_seconds=0 here? What's the default caching?
+    # TODO[L04.4]  Fetch the prompts you just created and look inside.
+    #   1. get_prompt(SYSTEM_PROMPT_NAME, ..., cache_ttl_seconds=0) three ways:
+    #        label="production", label="staging", version=1  → print each .version
+    #   2. On the staging one, print:
+    #        .variables  the {{placeholders}} in its text
+    #        .config     the settings saved with it (model, temperature)
+    #        .compile(store_name="Acme Gadgets")  the text with {{store_name}} filled in
+    #   Q: get_prompt caches for 60 s by default. Why turn that off here?
 
     # TODO[L04.5]  Now go to shopbot/agent.py (TODO L04.5 there) and make load_system_prompt
     #           fetch the prompt from Langfuse. The prompts exist now (L04.3), and
