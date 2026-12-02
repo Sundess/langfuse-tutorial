@@ -8,7 +8,7 @@ Target trace for one run_agent() call:
     ├── llm-step-1             (generation)  -> final answer
 
 Lesson 03: TODOs L03.3 - L03.9
-Lesson 04: TODO[L04.1], replace the local prompt stub with Langfuse Prompt Management.
+Lesson 04: TODO[L04.5], replace the local prompt stub with Langfuse Prompt Management.
 Solution: solutions/shopbot/agent.py
 """
 
@@ -29,7 +29,7 @@ MAX_STEPS = 5
 
 class _LocalPrompt:
     """Temporary stand-in for a Langfuse prompt object (same attributes), so the agent
-    works before lesson 04. Delete it when you do TODO[L04.1]."""
+    works before lesson 04. Delete it when you do TODO[L04.5]."""
 
     is_fallback = True
     config = SYSTEM_PROMPT_CONFIG
@@ -42,7 +42,7 @@ class _LocalPrompt:
 
 
 def load_system_prompt(label: str = "production"):
-    # TODO[L04.1]  (do this in lesson 04, not now) Fetch SYSTEM_PROMPT_NAME from Langfuse by
+    # TODO[L04.5]  (do this in lesson 04, not now) Fetch SYSTEM_PROMPT_NAME from Langfuse by
     #           `label`, with SYSTEM_PROMPT_V1 as `fallback`. Hint: langfuse.get_prompt
     return _LocalPrompt()
 

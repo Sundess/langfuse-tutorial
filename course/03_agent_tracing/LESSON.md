@@ -5,7 +5,7 @@
 > | File | What you do |
 > |---|---|
 > | **`shopbot/tools.py`** | **edit:** TODOs `L03.1`–`L03.2` |
-> | **`shopbot/agent.py`** | **edit:** TODOs `L03.3`–`L03.9` (leave `L04.1` for the next lesson) |
+> | **`shopbot/agent.py`** | **edit:** TODOs `L03.3`–`L03.9` (leave `L04.5` for the next lesson) |
 > | **`course/03_agent_tracing/exercise.py`** | **edit:** TODOs `L03.10`–`L03.11` |
 > | `shopbot/content/store_data.py` | read only: the fake orders and policies the tools use |
 > | `tests/test_l03_agent_tracing.py` | run it, don't edit |
@@ -194,7 +194,7 @@ for msg in messages:
 ## Your task
 
 1. **`shopbot/tools.py`**, TODOs `L03.1`–`L03.2`.
-2. **`shopbot/agent.py`**, TODOs `L03.3`–`L03.9`. Leave `L04.1` for lesson 04.
+2. **`shopbot/agent.py`**, TODOs `L03.3`–`L03.9`. Leave `L04.5` for lesson 04.
    The `_LocalPrompt` stub gives you a working system prompt until then.
 3. **`course/03_agent_tracing/exercise.py`**, TODOs `L03.10`–`L03.11`.
    Run: `uv run python -m course.03_agent_tracing.exercise`

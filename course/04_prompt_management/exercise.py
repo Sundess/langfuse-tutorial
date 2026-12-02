@@ -33,9 +33,9 @@ from shopbot.content.prompt_texts import (
 
 def ensure_prompt(name: str, text: str, labels: list[str], config: dict, message: str) -> int:
     """Create a text prompt version. Return its version number."""
-    # TODO[L04.2]  Create the prompt with langfuse.create_prompt(...): name, prompt text,
+    # TODO[L04.1]  Create the prompt with langfuse.create_prompt(...): name, prompt text,
     #           type="text", labels, config, commit_message.
-    # TODO[L04.3] (bonus) Re-running this file creates duplicate versions: create_prompt
+    # TODO[L04.2] (bonus) Re-running this file creates duplicate versions: create_prompt
     #           ALWAYS adds a new version, even for identical text. Skip it if the text is saved.
     #           Langfuse can't search by text, so check the versions one by one:
     #             1. latest = get_prompt(name, label="latest", cache_ttl_seconds=0).version
@@ -50,18 +50,20 @@ def ensure_prompt(name: str, text: str, labels: list[str], config: dict, message
 
 def main():
     print("1) Seeding prompts")
-    # TODO[L04.4]  Create:
+    # TODO[L04.3]  Create:
     #   - SYSTEM_PROMPT_NAME with SYSTEM_PROMPT_V1, label "production"
     #   - SYSTEM_PROMPT_NAME with SYSTEM_PROMPT_V2, label "staging"
     #   - JUDGE_PROMPT_NAME with JUDGE_PROMPT, label "production" (used in lesson 05)
 
     print("\n2) Fetching")
-    # TODO[L04.5]  Fetch the system prompt three ways: label="production", label="staging",
+    # TODO[L04.4]  Fetch the system prompt three ways: label="production", label="staging",
     #           version=1. Print each one's .version, the staging prompt's .variables
     #           and .config, and staging compiled with store_name="Acme Gadgets".
     #           Why pass cache_ttl_seconds=0 here? What's the default caching?
 
-    # TODO[L04.1]  Now go to shopbot/agent.py and make load_system_prompt use Langfuse.
+    # TODO[L04.5]  Now go to shopbot/agent.py (TODO L04.5 there) and make load_system_prompt
+    #           fetch the prompt from Langfuse. The prompts exist now (L04.3), and
+    #           L04.6 below needs the agent to use them.
 
     print("\n3) Same question, both versions")
     question = "What's your return policy for headphones?"

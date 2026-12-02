@@ -4,8 +4,8 @@
 >
 > | File | What you do |
 > |---|---|
-> | **`course/04_prompt_management/exercise.py`** | **edit:** TODOs `L04.2`–`L04.6` (`L04.3` is a bonus) |
-> | **`shopbot/agent.py`** | **edit:** TODO `L04.1`, plus the `prompt=` part of `L03.5` |
+> | **`course/04_prompt_management/exercise.py`** | **edit:** TODOs `L04.1`–`L04.4`, then `L04.6` (`L04.2` is a bonus) |
+> | **`shopbot/agent.py`** | **edit:** TODO `L04.5` (between `L04.4` and `L04.6`), plus the `prompt=` part of `L03.5` |
 > | `shopbot/content/prompt_texts.py` | read only: the prompt texts you'll upload to Langfuse |
 > | Langfuse UI | UI tasks `L04.U1`–`L04.U4` (in the exercise docstring) |
 > | `tests/test_l04_prompt_management.py` | run it, don't edit |
@@ -189,10 +189,14 @@ langfuse.update_prompt(name="email-writer", version=3, new_labels=["production"]
 
 ## Your task
 
-1. **`course/04_prompt_management/exercise.py`**, TODOs `L04.2`–`L04.5` (`L04.3` is a bonus).
-2. **`shopbot/agent.py` TODO `L04.1`**: make `load_system_prompt` use Langfuse, then
-   delete `_LocalPrompt`. Also do the `prompt=` part of `L03.5`.
-3. Back in the exercise, TODO `L04.6`. Run: `uv run python -m course.04_prompt_management.exercise`
+Do the TODOs in number order. `L04.5` is in a different file, because it changes the agent itself.
+
+1. **`course/04_prompt_management/exercise.py`**, TODOs `L04.1`–`L04.4` (`L04.2` is a bonus):
+   create the prompts in Langfuse, then fetch them.
+2. **`shopbot/agent.py` TODO `L04.5`**: make `load_system_prompt` use Langfuse, then
+   delete `_LocalPrompt`. Also do the `prompt=` part of `L03.5`. This needs the prompts
+   from step 1 to exist.
+3. Back in the exercise, TODO `L04.6`: run the agent with both prompt versions. Run: `uv run python -m course.04_prompt_management.exercise`
 4. Test: `uv run pytest tests/test_l04_prompt_management.py`
 5. Do the **UI tasks `L04.U1`–`L04.U4`** from the exercise docstring. **`L04.U3` matters most.**
 

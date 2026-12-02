@@ -33,15 +33,15 @@ def agent():
     return shopbot.agent
 
 
-def test_agent_fetches_prompt_by_label(agent, fake_gemini, spans, prompt_calls):  # L04.1
+def test_agent_fetches_prompt_by_label(agent, fake_gemini, spans, prompt_calls):  # L04.5
     agent.run_agent("hi", prompt_label="staging")
     mine = [c for c in prompt_calls if c["name"] == SYSTEM_PROMPT_NAME]
-    assert mine, "L04.1: load_system_prompt should call langfuse.get_prompt(SYSTEM_PROMPT_NAME, ...)"
-    assert mine[-1].get("label") == "staging", "L04.1: pass label=label"
-    assert mine[-1].get("fallback"), "L04.1: pass fallback=SYSTEM_PROMPT_V1"
+    assert mine, "L04.5: load_system_prompt should call langfuse.get_prompt(SYSTEM_PROMPT_NAME, ...)"
+    assert mine[-1].get("label") == "staging", "L04.5: pass label=label"
+    assert mine[-1].get("fallback"), "L04.5: pass fallback=SYSTEM_PROMPT_V1"
 
 
-def test_prompt_compiled_with_store_name(agent, fake_gemini, spans, prompt_calls):  # L04.1
+def test_prompt_compiled_with_store_name(agent, fake_gemini, spans, prompt_calls):  # L04.5
     agent.run_agent("hi", prompt_label="staging")
     system = fake_gemini.calls[0]["config"].system_instruction
     assert "Acme Gadgets" in system and "{{" not in system
@@ -113,18 +113,18 @@ def store(monkeypatch):
     return s
 
 
-def test_ensure_prompt_creates_a_version(store):  # L04.2
+def test_ensure_prompt_creates_a_version(store):  # L04.1
     ex = course_module("04_prompt_management.exercise")
     v = ex.ensure_prompt("demo", "Hello {{x}}", ["staging"], {"temperature": 0}, "first")
-    assert v == 1, "L04.2: return the created version number"
+    assert v == 1, "L04.1: return the created version number"
     c = store.created[-1]
     assert c["type"] == "text" and c["labels"] == ["staging"] and c["config"] == {"temperature": 0}
 
 
-def test_bonus_ensure_prompt_is_idempotent(store):  # L04.3 (bonus)
+def test_bonus_ensure_prompt_is_idempotent(store):  # L04.2 (bonus)
     ex = course_module("04_prompt_management.exercise")
     ex.ensure_prompt("demo", "Hello {{x}}", ["production"], {}, "v1")
     ex.ensure_prompt("demo", "Bye {{x}}", ["staging"], {}, "v2")
     v = ex.ensure_prompt("demo", "Hello {{x}}", ["production"], {}, "v1 again")
-    assert len(store.created) == 2, "L04.3 (bonus): don't create a duplicate version"
-    assert v == 1, "L04.3 (bonus): return the existing version"
+    assert len(store.created) == 2, "L04.2 (bonus): don't create a duplicate version"
+    assert v == 1, "L04.2 (bonus): return the existing version"
