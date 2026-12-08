@@ -92,7 +92,7 @@ def test_correct_tool(ex):  # L06.4
 
 
 def test_llm_judge_evaluator(ex, monkeypatch):  # L06.5
-    monkeypatch.setattr(ex, "judge_answer", lambda q, a, r: {"score": 4, "reasoning": "fine"})
+    monkeypatch.setattr(ex, "judge_answer", lambda question, answer, reference: {"score": 4, "reasoning": "fine"})
     ev = ex.llm_judge(input="q", output=OUT, expected_output="ref", metadata={})
     assert ev.name == "judge_correctness" and ev.value == 4 and ev.comment == "fine"
 
