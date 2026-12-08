@@ -29,15 +29,23 @@ def mapper(*, item, **kwargs) -> EvaluatorInputs:
 
 
 def ungrounded_specifics(*, output, **kwargs) -> Evaluation:
-    # TODO[L07.2]  Hallucination heuristic (BOOLEAN): flag the answer if it states specifics
-    #           (a $ amount, an order id like A1001, a date, "N days") while
-    #           output["tools_called"] is empty.
+    # TODO[L07.2]  Hallucination heuristic (BOOLEAN). `output` is the agent's dict:
+    #           {"answer": "...", "tools_called": [...]}.
+    #           1. answer = output.get("answer", "")
+    #           2. has_specifics = re.search(...) finds a $ amount, an order id like A1001,
+    #              a date like 2026-01-31, or "N days"  (hint: one regex with | between parts)
+    #           3. flagged = has_specifics and not output.get("tools_called")
+    #           Return Evaluation(name="ungrounded_specifics", value=flagged, data_type="BOOLEAN")
+    #           (the comment= argument is optional, e.g. "specifics stated without any tool call").
     raise NotImplementedError
 
 
 def resolution(*, output, **kwargs) -> Evaluation:
-    # TODO[L07.3]  CATEGORICAL: "unresolved" if the answer contains phrases like
-    #           "couldn't", "unable", "not found", "no order"; otherwise "resolved".
+    # TODO[L07.3]  CATEGORICAL: did the bot fail to help?
+    #           Lowercase output["answer"]. If it contains any of "couldn't", "could not",
+    #           "unable", "not found", "no order", the label is "unresolved"; otherwise "resolved".
+    #           (hint: any(p in answer for p in [...]))
+    #           Return Evaluation(name="resolution", value=label, data_type="CATEGORICAL").
     raise NotImplementedError
 
 
