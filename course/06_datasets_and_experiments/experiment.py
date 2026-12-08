@@ -31,23 +31,31 @@ from shopbot.judge import judge_answer
 def must_contain(*, output, metadata, **kwargs) -> Evaluation:
     # TODO[L06.3]  Deterministic: value = fraction of metadata["must_contain"] strings found
     #           in the answer (case-insensitive). Put the found/required lists in the comment.
+    #           output["answer"] is the text; metadata["must_contain"] is a list, e.g. ["DHL", "27"].
+    #           Example: 1 of 2 found -> 0.5.
     raise NotImplementedError
 
 
 def correct_tool(*, output, metadata, **kwargs) -> Evaluation:
     # TODO[L06.4]  BOOLEAN: was metadata["expected_tool"] in output["tools_called"]?
     #           This evaluates the agent's trajectory, not just its final answer.
+    #           expected_tool is ONE string; tools_called is a list. Use `in`, not ==
+    #           (the agent may call other tools too).
     raise NotImplementedError
 
 
 def llm_judge(*, input, output, expected_output, **kwargs) -> Evaluation:
     # TODO[L06.5]  Use judge_answer -> Evaluation "judge_correctness" with the reasoning as comment.
+    #           Pass input (the question), output["answer"] and expected_output (the reference).
+    #           The name must be exactly "judge_correctness": the UI compares runs by score name.
     raise NotImplementedError
 
 
 def pass_rate(*, item_results, **kwargs) -> Evaluation:
     # TODO[L06.6]  Run-level: share of items where correct_tool is true AND must_contain == 1.0.
     #           Each item result has .evaluations (a list of Evaluation objects).
+    #           Runs ONCE after all items. Per item: {e.name: e.value for e in r.evaluations},
+    #           count the items that pass both, return Evaluation "pass_rate" = passed / total.
     raise NotImplementedError
 
 
@@ -61,6 +69,8 @@ def main():
 
     # TODO[L06.7]  Write the task: def task(*, item, **kwargs). Run the agent on item.input
     #           with prompt_label=args.label and return its result.
+    #           `item` comes from Langfuse: use item.input (not item["input"]). What you return
+    #           becomes `output` in every evaluator above.
 
     # TODO[L06.8]  Fetch the dataset and call dataset.run_experiment(...) with:
     #             name="shopbot-prompt-comparison",
@@ -68,6 +78,7 @@ def main():
     #             task, evaluators (skip llm_judge if --no-judge), run_evaluators=[pass_rate],
     #             max_concurrency=2 (Gemini free tier), metadata with label + version.
     #           Print result.format(). Flush.
+    #           Use a different --label per run: the same run_name twice merges the runs.
 
 
 if __name__ == "__main__":
