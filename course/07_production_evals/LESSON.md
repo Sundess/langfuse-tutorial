@@ -170,40 +170,150 @@ re.search(r"\d+ ?days", s)  # "19 days"
 
 ## Your task
 
-1. **`course/07_production_evals/exercise.py`**, TODOs `L07.1`–`L07.4`.
-   Run: `uv run python -m course.07_production_evals.exercise`
-   Test: `uv run pytest tests/test_l07_production_evals.py`
-2. The UI tasks (no code, no solutions):
-   - **`L07.U1` LLM connection:** Project Settings → LLM Connections → Google AI Studio + Gemini key.
-   - **`L07.U2` Managed judge:** Evaluation → Evaluators → New evaluator → **Judge on One Quality
-     Criterion**, model = your U1 connection. Criterion: *"Don't state order IDs, prices or dates
-     unless they came from a tool result."* (`{{assistant_output}}` maps to Output.) Test: right
-     panel → **Root spans** → pick a `shopbot-agent` row → Run test. Save, then **Rules** → filter
-     `isRootObservation:true tags:lesson-03` (without the tag it also judges experiments and judge
-     spans), sampling 100%, give it a clear name. A rule only scores **new** observations: rerun
-     lesson 03, wait about a minute, and check the root span's `EVAL` score. How is this different
-     from lesson 05 and your regex? Afterwards, set sampling to 0% (each match costs a Gemini call).
-   - **`L07.U3` Annotation queue:** first create a `helpfulness` score config (Settings → Scores,
-     Numeric 1-5). It measures *did the customer get what they needed?*, a human judgement that
-     your automatic checks can't make. Put the scale in its **Description** so every annotator
-     scores the same way:
-     *5 = fully solved · 4 = solved, minor gaps · 3 = partly, customer must ask again ·
-     2 = on topic but not useful · 1 = wrong or misleading.*
-     Then Evaluation → Human annotation → New Queue using that config. Add 5 traces: Tracing →
-     select the rows → use the bar at the bottom to add them to the queue. Open the queue, score
-     each one, then compare your `helpfulness` (`ANNOTATION`) with the judge's score (`EVAL`).
-     Example: "I couldn't find order Z9999, please double-check the number" is `unresolved` by
-     your keyword metric, but a human would likely give it a 4. Where else do they disagree?
-   - **`L07.U4` Playground:** open a generation → Open in Playground → change the prompt →
-     rerun → save as a new prompt version.
-   - **`L07.U5` Dashboard:** build a "ShopBot health" dashboard with three widgets
-     (Dashboards → Widgets → New Widget, then Dashboards → New Dashboard → add them):
-     1. **Cost by model:** view Observations, metric Cost, breakdown Model.
-     2. **Agent p95 latency:** view Observations, filter Name = `shopbot-agent`, metric
-        Latency, aggregation P95, line chart over time.
-     3. **Resolution split:** view Scores (categorical), filter Name = `resolution`,
-        metric Count, breakdown by value (the scores from your L07 batch job).
-     Set the range to the past 7 days. Can you break a score down by prompt version, or only filter by it?
+### 1. Code: `course/07_production_evals/exercise.py`
+
+TODOs `L07.1`–`L07.4`.
+
+- Run: `uv run python -m course.07_production_evals.exercise`
+- Test: `uv run pytest tests/test_l07_production_evals.py`
+
+### 2. UI tasks (no code, no solutions)
+
+#### `L07.U1` LLM connection
+
+**Goal:** let Langfuse call Gemini for judges and the Playground.
+
+1. Project Settings → **LLM Connections**.
+2. Add a connection: provider **Google AI Studio**, paste your Gemini key.
+
+#### `L07.U2` Managed LLM judge
+
+**Goal:** Langfuse scores new traces automatically, with no code change.
+
+**Create the evaluator**
+
+1. Evaluation → **Evaluators** → **New evaluator** → template **Judge on One Quality Criterion**.
+2. Model: your U1 connection.
+3. Criterion: *"Don't state order IDs, prices or dates unless they came from a tool result."*
+4. Check the mapping: `{{assistant_output}}` → **Output**.
+
+**Test it**
+
+5. Right panel → **Root spans** → pick a `shopbot-agent` row → **Run test on this sample**.
+   No rows? Set the time range to **Past 7 days** or rerun lesson 03.
+6. If the verdict makes sense → **Save changes**.
+
+**Switch it on with a rule**
+
+7. **Rules** (top right) → new rule:
+
+   | Field | Value |
+   |---|---|
+   | Filter | `isRootObservation:true` **and** tags contains `lesson-03` |
+   | Sampling | 100% (for now) |
+   | Name | e.g. `ungrounded-specifics-lesson-03` |
+
+   Without the tag filter it also judges experiment runs and your lesson 05 judge spans.
+
+**Check it**
+
+8. Rerun lesson 03: `uv run python -m course.03_agent_tracing.exercise`.
+9. Wait about a minute, then open a new trace → root `shopbot-agent` → a score with source `EVAL`.
+10. Set the rule's sampling to **0%** when done (each match costs a Gemini call).
+
+> A rule only scores **new** observations. To score old ones, use batch evaluation (L07.1–4).
+> **Think:** how is this different from lesson 05, and from your `ungrounded_specifics` regex?
+
+#### `L07.U3` Annotation queue
+
+**Goal:** humans score a few traces, the standard you check the LLM judge against.
+
+**Create the score config**
+
+1. Settings → **Scores** → create a score config:
+
+   | Field | Value |
+   |---|---|
+   | Name | `helpfulness` |
+   | Data type | Numeric, min 1, max 5 |
+   | Description | *5 = fully solved · 4 = solved, minor gaps · 3 = partly, customer must ask again · 2 = on topic but not useful · 1 = wrong or misleading* |
+
+   `helpfulness` measures *did the customer get what they needed?*, a judgement your automatic checks can't make.
+
+**Create the queue and fill it**
+
+2. Evaluation → **Human annotation** → **New Queue**:
+
+   | Field | Value |
+   |---|---|
+   | Name | `shopbot-review` |
+   | Description | `Weekly human review of ShopBot answers: score helpfulness 1-5` |
+   | Score config | `helpfulness` |
+
+3. **Tracing** → tick 5 `lesson-03` traces → use the **bar at the bottom** to add them to `shopbot-review`.
+
+**Score and compare**
+
+4. Open the queue → score each item 1-5 → next.
+5. Compare your `helpfulness` (`ANNOTATION`) with the judge's score (`EVAL`) on the same traces.
+
+> **Example:** *"I couldn't find order Z9999, please double-check the number"* is `unresolved` by
+> your keyword metric, but a human would likely give it a 4. Where else do they disagree?
+
+#### `L07.U4` Playground
+
+**Goal:** fix a prompt starting from a real trace.
+
+1. Open a trace → click a **generation** → **Add to → Playground**.
+2. Change the prompt → **Submit** to rerun → compare the answer.
+3. **Save as prompt**, or paste your edit into Prompts → `shopbot-system` to create a new version.
+
+#### `L07.U5` Dashboard
+
+**Goal:** see cost, speed and quality at a glance.
+
+1. **Dashboards** → **New Dashboard** → name `ShopBot health`, description
+   `Cost, speed and answer quality of ShopBot`.
+2. Inside it, **Add Widget** offers three ways:
+   - **Home cards:** ready-made charts.
+   - **Custom Chart:** build your own.
+   - **Langfuse Halo:** describe the chart in plain English.
+3. Add these three widgets:
+
+   **Widget 1: Model costs.** Add Widget → Home cards → **Model Costs**.
+
+   **Widget 2: Agent p95 latency.** Add Widget → **Custom Chart**:
+
+   | Field | Value |
+   |---|---|
+   | View | Observations |
+   | Metric | Latency + **P95** |
+   | Filter | Observation name = `shopbot-agent` |
+   | Breakdown Dimension | None |
+   | Chart Type | Line Chart |
+   | Name | `Agent p95 latency` |
+   | Description | `95% of ShopBot answers are faster than this` |
+
+   **Widget 3: Resolution split.** Add Widget → **Custom Chart**:
+
+   | Field | Value |
+   |---|---|
+   | View | Scores (categorical) |
+   | Metric | Count |
+   | Filter | Score name = `resolution` |
+   | Filter | Observation name = `shopbot-agent` |
+   | Breakdown Dimension | value (resolved / unresolved) |
+   | Chart Type | Bar or Pie |
+   | Name | `Resolution split` |
+   | Description | `How many ShopBot answers resolved the request (from the batch job)` |
+
+4. **Save Widget** each time. Saved widgets appear under Add Widget → **Your widgets**.
+5. Set the date range to **Past 7 days**.
+
+> **Why filter on observation name, not trace name?** A trace holds every step (agent, LLM calls,
+> tools). Filtering by trace name mixes a 3s agent run with 5ms tool calls. Add
+> Trace name = `shopbot-chat` as well to exclude experiment runs.
+> **Think:** can you break a score down by prompt version, or only filter by it?
 
 ## Check it in the UI
 
