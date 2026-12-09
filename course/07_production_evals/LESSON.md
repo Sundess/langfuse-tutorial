@@ -54,9 +54,8 @@ You configure it once in the UI, and Langfuse runs the judge on matching data. I
 1. **LLM connection:** Project Settings → LLM Connections → Google AI Studio + your Gemini key.
 2. **Evaluator:** Evaluation → Evaluators → New evaluator. Use a template (e.g. Judge on One
    Quality Criterion, Check Answer Relevance) or start from scratch (LLM, Decision model, Code).
-3. **Scope** ("Evaluate" in the form): what one judge run scores. **Observations** (recommended)
-   scores a single step, such as the agent span; **Traces** scores the whole conversation.
-   It can't be changed after creation.
+3. **Scope:** evaluators run on **observations**. The test panel and the rule filter choose which
+   ones, e.g. `isRootObservation:true` (Root spans) gives one per trace.
 4. **Mapping:** `{{input}}`/`{{output}}` → observation fields. Test on real data before saving.
 5. **Rule:** filters (name, tags, Is Root Observation, ...) and sampling, e.g. 10% to control cost.
 
@@ -87,12 +86,34 @@ one to evaluator inputs, runs your evaluators, and writes the scores back onto
 those observations. You don't need to re-run the agent. Use it when you invent a new
 metric and want last month's numbers, or for scheduled offline jobs over production data.
 
+#### LLM judges at scale: cost
+
+An evaluator can call an LLM judge, but `run_batched_evaluation` calls it once per item as a normal
+real-time request: full price, and it counts against your rate limit (200 items ≈ 200 judge calls).
+For large backfills, use the provider's **batch API**: same models, asynchronous (results within
+~24h), about half the price.
+
+| Provider | Batch API | Prompt caching (repeated prompt prefix, e.g. judge instructions) |
+|---|---|---|
+| Google Gemini | Batch Mode: 50% off | cached tokens ~90% off, plus an hourly storage fee |
+| OpenAI | Batch API: 50% off | cached input discounted (varies by model); can combine with batch |
+| Anthropic Claude | Message Batches: 50% off | cache reads ~90% off (0.1×); cache writes cost ~1.25× |
+
+Prices change often: check each provider's pricing page before relying on these numbers.
+
+**To get the discount with Langfuse:**
+1. Use the SDK to fetch traces, as your mapper does.
+2. Build a batch job containing all the judge prompts (e.g. a Gemini Batch API job), then submit it.
+3. When it finishes, write each result back with
+   `langfuse.create_score(trace_id=..., observation_id=..., name=..., value=...)`.
+
 ### Dashboards and metrics
 
-The **Dashboards** page charts any of this: cost, latency, token usage and score
-averages, broken down by model, prompt version, user, tag, environment or time. A
-good starter dashboard has cost per day, p95 latency, average judge score per prompt
-version, and the share of negative user feedback.
+The **Dashboards** page charts cost, latency, token usage and score averages. Build **widgets**
+first (Dashboards → Widgets → New Widget: choose a view such as Observations or Scores, a metric
+and aggregation, an optional breakdown such as Model or Name, and filters), then add them to a
+dashboard. Breakdown options depend on the view; prompt version and tags are often only
+available as *filters*, so "score per prompt version" may need one widget per version.
 
 ## The code you need
 
@@ -154,17 +175,35 @@ re.search(r"\d+ ?days", s)  # "19 days"
    Test: `uv run pytest tests/test_l07_production_evals.py`
 2. The UI tasks (no code, no solutions):
    - **`L07.U1` LLM connection:** Project Settings → LLM Connections → Google AI Studio + Gemini key.
-   - **`L07.U2` Managed judge:** New evaluator → **Judge on One Quality Criterion**, scope
-     Observations. Criterion: *"Don't state order IDs, prices or dates unless they came from a
-     tool result."* Map `{{input}}`/`{{output}}`, then add a rule: tags contains `lesson-03`,
-     Is Root Observation = true. Rerun lesson 03: are the new traces scored? How does this differ
-     from lesson 05 and your regex? Afterwards, set sampling to 0% (each trace costs a Gemini call).
-   - **`L07.U3` Annotation queue:** create a queue with a `helpfulness` 1-5 score config.
-     Score 5 traces by hand. Do your scores agree with the LLM judge?
+   - **`L07.U2` Managed judge:** Evaluation → Evaluators → New evaluator → **Judge on One Quality
+     Criterion**, model = your U1 connection. Criterion: *"Don't state order IDs, prices or dates
+     unless they came from a tool result."* (`{{assistant_output}}` maps to Output.) Test: right
+     panel → **Root spans** → pick a `shopbot-agent` row → Run test. Save, then **Rules** → filter
+     `isRootObservation:true tags:lesson-03` (without the tag it also judges experiments and judge
+     spans), sampling 100%, give it a clear name. A rule only scores **new** observations: rerun
+     lesson 03, wait about a minute, and check the root span's `EVAL` score. How is this different
+     from lesson 05 and your regex? Afterwards, set sampling to 0% (each match costs a Gemini call).
+   - **`L07.U3` Annotation queue:** first create a `helpfulness` score config (Settings → Scores,
+     Numeric 1-5). It measures *did the customer get what they needed?*, a human judgement that
+     your automatic checks can't make. Put the scale in its **Description** so every annotator
+     scores the same way:
+     *5 = fully solved · 4 = solved, minor gaps · 3 = partly, customer must ask again ·
+     2 = on topic but not useful · 1 = wrong or misleading.*
+     Then Evaluation → Human annotation → New Queue using that config. Add 5 traces: Tracing →
+     select the rows → use the bar at the bottom to add them to the queue. Open the queue, score
+     each one, then compare your `helpfulness` (`ANNOTATION`) with the judge's score (`EVAL`).
+     Example: "I couldn't find order Z9999, please double-check the number" is `unresolved` by
+     your keyword metric, but a human would likely give it a 4. Where else do they disagree?
    - **`L07.U4` Playground:** open a generation → Open in Playground → change the prompt →
      rerun → save as a new prompt version.
-   - **`L07.U5` Dashboard:** chart cost by model, p95 latency of `shopbot-agent`, and
-     average `judge_correctness` by prompt version.
+   - **`L07.U5` Dashboard:** build a "ShopBot health" dashboard with three widgets
+     (Dashboards → Widgets → New Widget, then Dashboards → New Dashboard → add them):
+     1. **Cost by model:** view Observations, metric Cost, breakdown Model.
+     2. **Agent p95 latency:** view Observations, filter Name = `shopbot-agent`, metric
+        Latency, aggregation P95, line chart over time.
+     3. **Resolution split:** view Scores (categorical), filter Name = `resolution`,
+        metric Count, breakdown by value (the scores from your L07 batch job).
+     Set the range to the past 7 days. Can you break a score down by prompt version, or only filter by it?
 
 ## Check it in the UI
 
