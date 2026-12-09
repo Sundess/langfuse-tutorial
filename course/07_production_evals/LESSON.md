@@ -54,7 +54,9 @@ You configure it once in the UI, and Langfuse runs the judge on matching data. I
 1. **LLM connection:** Project Settings → LLM Connections → Google AI Studio + your Gemini key.
 2. **Evaluator:** Evaluation → Evaluators → New evaluator. Use a template (e.g. Judge on One
    Quality Criterion, Check Answer Relevance) or start from scratch (LLM, Decision model, Code).
-3. **Scope:** Observations (recommended) or Traces. It's fixed after creation.
+3. **Scope** ("Evaluate" in the form): what one judge run scores. **Observations** (recommended)
+   scores a single step, such as the agent span; **Traces** scores the whole conversation.
+   It can't be changed after creation.
 4. **Mapping:** `{{input}}`/`{{output}}` → observation fields. Test on real data before saving.
 5. **Rule:** filters (name, tags, Is Root Observation, ...) and sampling, e.g. 10% to control cost.
 
