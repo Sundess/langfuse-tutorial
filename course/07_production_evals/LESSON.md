@@ -48,20 +48,17 @@ Production traces have no `expected_output`, so evaluators judge properties inst
 
 ### Managed LLM-as-a-judge (UI)
 
-You configure it once in the UI, and Langfuse runs the judge on matching data:
+You configure it once in the UI, and Langfuse runs the judge on matching data. In v4 the
+**evaluator** (how to score) and the **rule** (what to score) are separate:
 
-1. **LLM connection:** Settings → LLM Connections. Add a provider (Google AI Studio
-   with your Gemini key). Langfuse uses it to run judges and the Playground.
-2. **Evaluator:** pick a ready-made template (Hallucination, Helpfulness,
-   Correctness, Toxicity, ...) or write your own judge prompt.
-3. **Target:** live **traces/observations** (with filters: name, tags, ...) and/or
-   **experiments** on a dataset.
-4. **Variable mapping:** connect the template's `{{input}}`, `{{output}}` (and
-   `{{expected_output}}` for experiments) to trace or observation fields.
-5. **Sampling:** e.g. judge 10% of traffic, to control cost.
+1. **LLM connection:** Project Settings → LLM Connections → Google AI Studio + your Gemini key.
+2. **Evaluator:** Evaluation → Evaluators → New evaluator. Use a template (e.g. Judge on One
+   Quality Criterion, Check Answer Relevance) or start from scratch (LLM, Decision model, Code).
+3. **Scope:** Observations (recommended) or Traces. It's fixed after creation.
+4. **Mapping:** `{{input}}`/`{{output}}` → observation fields. Test on real data before saving.
+5. **Rule:** filters (name, tags, Is Root Observation, ...) and sampling, e.g. 10% to control cost.
 
-Results appear as scores with source `EVAL`. Each judge execution is itself
-inspectable, so you can see why it gave that score.
+Results appear as scores with source `EVAL`, and each judge run can be inspected.
 
 **Managed vs in-code judges (lesson 05):** managed needs no deploy, runs
 asynchronously and adds no latency to your app, and non-engineers can configure it.
@@ -154,11 +151,12 @@ re.search(r"\d+ ?days", s)  # "19 days"
    Run: `uv run python -m course.07_production_evals.exercise`
    Test: `uv run pytest tests/test_l07_production_evals.py`
 2. The UI tasks (no code, no solutions):
-   - **`L07.U1` LLM connection:** Settings → LLM Connections → add Google AI Studio with your Gemini key.
-   - **`L07.U2` Managed judge:** Evaluation → LLM-as-a-Judge → create an evaluator from a
-     template (e.g. Hallucination). Target traces tagged `lesson-03`, and map
-     `{{input}}`/`{{output}}` to the trace input/output. Run lesson 03's exercise again:
-     new traces get scored automatically. How is this different from lesson 05?
+   - **`L07.U1` LLM connection:** Project Settings → LLM Connections → Google AI Studio + Gemini key.
+   - **`L07.U2` Managed judge:** New evaluator → **Judge on One Quality Criterion**, scope
+     Observations. Criterion: *"Don't state order IDs, prices or dates unless they came from a
+     tool result."* Map `{{input}}`/`{{output}}`, then add a rule: tags contains `lesson-03`,
+     Is Root Observation = true. Rerun lesson 03: are the new traces scored? How does this differ
+     from lesson 05 and your regex? Afterwards, set sampling to 0% (each trace costs a Gemini call).
    - **`L07.U3` Annotation queue:** create a queue with a `helpfulness` 1-5 score config.
      Score 5 traces by hand. Do your scores agree with the LLM judge?
    - **`L07.U4` Playground:** open a generation → Open in Playground → change the prompt →
